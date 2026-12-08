@@ -320,7 +320,7 @@ function Invoke-ModeStream {
     # --- Тело. Запускается ДО лица: лицо берёт картинку уже с новым телом.
     if ($bodyOn) {
         Write-Title 'Тело'
-        if (Test-Path -LiteralPath (Get-BodyFile 'body-ready.flag')) { Write-Ok 'Замена тела уже работает' }
+        if (Test-BodyRunning) { Write-Ok 'Замена тела уже работает' }
         else {
             Open-BatWindow 'Start_Body.bat'
             Write-Info 'Открылось новое чёрное окно. Оно спросит про образ персонажа: ответьте в нём и вернитесь сюда.'
@@ -366,6 +366,13 @@ function Invoke-ModeStream {
 # --- Замена тела -------------------------------------------------------------
 
 function Get-BodyFile { param([string]$Name) return (Join-Path $script:P.State $Name) }
+
+function Test-BodyRunning {
+    # Если окно закрыли крестиком, файл готовности остаётся. Поэтому смотрим ещё и на "пульс": он должен быть свежим.
+    $beat = Get-BodyFile 'body-beat.txt'
+    if (-not (Test-Path -LiteralPath (Get-BodyFile 'body-ready.flag')) -or -not (Test-Path -LiteralPath $beat)) { return $false }
+    return (((Get-Date) - (Get-Item -LiteralPath $beat).LastWriteTime).TotalSeconds -lt 30)
+}
 
 function Update-BodyBeat {
     # "Пульс" для движка. Если окно закрыли и пульса нет две минуты, движок сам выключается и освобождает видеопамять.
@@ -447,6 +454,7 @@ function Invoke-ModeBody {
         $camera = Find-BodyCameraIndex
         if ($camera -lt 0) { Stop-Install -Code '9-7' -Message 'Не нашёл камеру.' -Fix @('Подключите камеру и запустите ещё раз.') }
     }
+    Remove-Item -LiteralPath (Get-BodyFile 'body-ready.flag') -Force -ErrorAction SilentlyContinue
     try {
         Start-BodyServer
         $config = Write-BodyConfig -CameraIndex $camera
@@ -481,10 +489,9 @@ function Invoke-ModeBody {
 function Wait-BodyReady {
     # Мост в своём окне создаёт этот файл, когда пошла картинка с новым телом.
     param([int]$Minutes)
-    $flag = Get-BodyFile 'body-ready.flag'
     $began = Get-Date
     while (((Get-Date) - $began).TotalMinutes -lt $Minutes) {
-        if (Test-Path -LiteralPath $flag) { return $true }
+        if (Test-BodyRunning) { return $true }
         Write-Host '.' -NoNewline -ForegroundColor DarkGray
         Start-Sleep -Seconds 3
     }
