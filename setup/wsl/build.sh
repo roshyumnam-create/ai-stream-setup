@@ -125,6 +125,7 @@ build_accelerators() {
         "$PY" -m pip wheel -v --no-build-isolation --no-deps -w "$out" "$TMP/SageAttention"
     retry git clone -q --filter=blob:none https://github.com/NVIDIA/cutlass.git "$TMP/cutlass"
     git -C "$TMP/cutlass" checkout -q "$CUTLASS_SHA"
+    "$PY" "$BIN/prune_fp8.py" "$REPO/deploy/joyomni_ops/csrc/fp8_gemm.cu"
     JOYOMNI_OPS_CUDA_ARCHS="$CUDA_ARCH" JOYOMNI_OPS_CUTLASS_DIR="$TMP/cutlass" \
         "$PY" -m pip wheel -v --no-build-isolation --no-deps -w "$out" "$REPO/deploy/joyomni_ops"
     "$PY" -m pip install --force-reinstall --no-deps "$out"/*.whl

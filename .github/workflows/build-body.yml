@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
   push:
     branches: [body]
-    paths: ['setup/wsl/build.sh', '.github/workflows/build-body.yml']
+    paths: ['setup/wsl/build.sh', 'setup/wsl/prune_fp8.py', '.github/workflows/build-body.yml']
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -26,7 +26,7 @@ jobs:
       - name: Build from source
         run: |
           mkdir -p out
-          docker run --name body -v "$PWD:/repo:ro" -v "$PWD/out:/out" \
+          docker run --name body --oom-score-adj 1000 -v "$PWD:/repo:ro" -v "$PWD/out:/out" \
             -e AIS_SKIP_GPU=1 -e AIS_SKIP_WEIGHTS=1 -e AIS_WHEELS_OUT=/out ubuntu:24.04 bash -c '
               set -e
               mkdir -p /opt/aistream/bin
