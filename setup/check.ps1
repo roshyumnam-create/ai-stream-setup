@@ -10,6 +10,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\voice.ps1')
 . (Join-Path $PSScriptRoot 'lib\llm.ps1')
+. (Join-Path $PSScriptRoot 'lib\wsl.ps1')
+. (Join-Path $PSScriptRoot 'lib\body.ps1')
 
 $script:Report = @()
 $script:FailCount = 0
@@ -156,6 +158,23 @@ Test-Section 'ИИ-чат (Ollama)' {
     foreach ($tag in $tags) {
         if (Test-OllamaModel "$($script:Cfg.LlmRepo):$tag") { Add-Result -Kind ok -Text "Модель ИИ-чата $tag на месте" }
         else { Add-Result -Kind bad -Text "Нет модели ИИ-чата $tag" -Fix 'Запустите 1_Install.bat -> "Скачать другую модель ИИ-чата".' }
+    }
+}
+
+if (Get-Setting 'bodyEnabled' $false) {
+    Test-Section 'Замена тела' {
+        $fix = 'Запустите 1_Install.bat -> "Проверить и починить всё" и на шаге 8 ответьте "Да".'
+        if (-not (Test-WslReady)) { Add-Result -Kind bad -Text 'Компонент Windows "WSL2" не работает' -Fix $fix; return }
+        if (Test-BodyBuilt) { Add-Result -Kind ok -Text 'Движок тела установлен' }
+        else { Add-Result -Kind bad -Text 'Движок тела установлен не до конца' -Fix $fix; return }
+        if ((Invoke-BodyShell '/usr/lib/wsl/lib/nvidia-smi -L').Code -eq 0) { Add-Result -Kind ok -Text 'Движок тела видит видеокарту' }
+        else { Add-Result -Kind bad -Text 'Движок тела не видит видеокарту' -Fix 'Обновите драйвер NVIDIA с сайта nvidia.com и перезагрузите компьютер.' }
+        if (Test-PyCode $script:P.PyDlc 'import websockets, pyvirtualcam, opennsfw2') { Add-Result -Kind ok -Text 'Мост замены тела и проверка содержимого на месте' }
+        else { Add-Result -Kind bad -Text 'Мост замены тела не запускается' -Fix $fix }
+        if (@(Get-CameraList) -contains 'OBS Virtual Camera') { Add-Result -Kind ok -Text 'Камера "OBS Virtual Camera" есть' }
+        else { Add-Result -Kind bad -Text 'Нет камеры "OBS Virtual Camera"' -Fix 'Переустановите OBS с сайта obsproject.com/ru' }
+        if ((Find-BodyCameraIndex) -ge 0) { Add-Result -Kind ok -Text "Ваша камера: $(Get-Setting 'bodyCameraName' '')" }
+        else { Add-Result -Kind warn -Text 'Камера для замены тела сейчас не подключена' -Fix 'Подключите её или выберите другую: запустите "7. Замена тела".' }
     }
 }
 

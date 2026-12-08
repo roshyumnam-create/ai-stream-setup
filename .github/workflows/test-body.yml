@@ -1,0 +1,29 @@
+# Runs the body part of the installer on real Windows with real WSL2, without a GPU and without the models:
+# creates the environment, copies files into it, runs build.sh and checks that Windows can reach a server inside.
+name: test-body
+on:
+  workflow_dispatch:
+  push:
+    branches: [body]
+    paths: ['setup/**', 'wheels/body/**', 'dev/test-body.ps1', '.github/workflows/test-body.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encodings and lint (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\normalize.ps1 -CheckOnly
+          if ($LASTEXITCODE) { throw 'wrong file encodings' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\lint.ps1
+          if ($LASTEXITCODE) { throw 'lint problems' }
+      - name: Body installer on real WSL2
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\test-body.ps1 -Root C:\AIStream
+          if ($LASTEXITCODE) { throw 'body test failed' }

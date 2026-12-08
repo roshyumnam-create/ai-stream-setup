@@ -50,7 +50,7 @@ function Install-LlmModel {
 }
 
 function Invoke-StepLlm {
-    Write-StepIntro -Number '6' -Total 8 -Title 'ИИ-чат (языковая модель)' -Time '15-60 минут, зависит от интернета' -What @(
+    Write-StepIntro -Number '6' -Total 9 -Title 'ИИ-чат (языковая модель)' -Time '15-60 минут, зависит от интернета' -What @(
         'Скачаю модель ИИ-чата. Она работает на вашем компьютере, без интернета.'
     ) -See @('Полоса загрузки "pulling ..." с процентами.') -Do @('Ответьте на один вопрос и подождите.')
 

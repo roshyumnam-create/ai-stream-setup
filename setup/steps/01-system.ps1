@@ -1,7 +1,7 @@
 ﻿# Шаг 1. Проверка компьютера.
 
 function Invoke-StepSystem {
-    Write-StepIntro -Number '1' -Total 8 -Title 'Проверка компьютера' -Time '1-2 минуты' -What @(
+    Write-StepIntro -Number '1' -Total 9 -Title 'Проверка компьютера' -Time '1-2 минуты' -What @(
         'Проверю Windows, видеокарту, драйвер, место на диске и доступ к сайтам.'
     ) -Do @('Ничего. Просто подождите.')
 

@@ -1,0 +1,38 @@
+# Builds the RTX 50 accelerators for the body engine once, so that people do not compile them for 40 minutes.
+# Runs the real setup/wsl/build.sh in a clean Ubuntu 24.04 (the same system the installer puts into WSL2),
+# without a GPU and without the 50 GB of models. Put the artifact into wheels/body/.
+name: build-body
+on:
+  workflow_dispatch:
+  push:
+    branches: [body]
+    paths: ['setup/wsl/build.sh', '.github/workflows/build-body.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift
+          sudo docker image prune -af > /dev/null
+          df -h /
+      - name: Build from source
+        run: |
+          mkdir -p out
+          docker run --name body -v "$PWD:/repo:ro" -v "$PWD/out:/out" \
+            -e AIS_SKIP_GPU=1 -e AIS_SKIP_WEIGHTS=1 -e AIS_WHEELS_OUT=/out ubuntu:24.04 bash -c '
+              set -e
+              mkdir -p /opt/aistream/bin
+              cp /repo/setup/wsl/*.sh /repo/setup/wsl/*.py /opt/aistream/bin/
+              bash /opt/aistream/bin/build.sh'
+          ls -la out
+          df -h /
+      - uses: actions/upload-artifact@v4
+        with:
+          name: body-wheels
+          path: out/*.whl
+          if-no-files-found: error

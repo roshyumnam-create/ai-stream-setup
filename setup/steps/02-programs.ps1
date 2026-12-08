@@ -33,7 +33,7 @@ function Install-Program {
 }
 
 function Invoke-StepProgram {
-    Write-StepIntro -Number '2' -Total 8 -Title 'Нужные программы' -Time '5-15 минут' -What @(
+    Write-StepIntro -Number '2' -Total 9 -Title 'Нужные программы' -Time '5-15 минут' -What @(
         'Поставлю библиотеки Microsoft, Python 3.12, FFmpeg, OBS Studio и Ollama.',
         'Если что-то уже установлено, пропущу.'
     ) -See @('Полосы загрузки. Могут на секунду появляться и исчезать чужие окна: это нормально.') -Do @(

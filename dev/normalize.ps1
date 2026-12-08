@@ -16,4 +16,12 @@ foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object
         else { [IO.File]::WriteAllBytes($file.FullName, [byte[]]$new); "исправлен: $($file.Name)" }
     }
 }
+# Скрипты для WSL обязаны быть с переводами строк LF.
+foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root 'setup\wsl') -File) {
+    $text = [IO.File]::ReadAllText($file.FullName)
+    if ($text.Contains("`r")) {
+        if ($CheckOnly) { $bad++; "НЕПРАВИЛЬНО: $($file.Name)" }
+        else { [IO.File]::WriteAllText($file.FullName, $text.Replace("`r", ''), (New-Object Text.UTF8Encoding($false))); "исправлен: $($file.Name)" }
+    }
+}
 if ($CheckOnly) { "Файлов с неправильной кодировкой: $bad"; exit $bad }

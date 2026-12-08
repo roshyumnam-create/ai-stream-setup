@@ -46,7 +46,7 @@ function Show-CableDefaultSoundNote {
 }
 
 function Invoke-StepCable {
-    Write-StepIntro -Number '3' -Total 8 -Title 'Виртуальный аудиокабель' -Time '3-5 минут' -What @(
+    Write-StepIntro -Number '3' -Total 9 -Title 'Виртуальный аудиокабель' -Time '3-5 минут' -What @(
         'Поставим бесплатную программу VB-CABLE. Это "невидимый провод" внутри компьютера:',
         'по нему изменённый голос попадёт из программы голоса в OBS.'
     ) -Do @('Этот шаг нужно сделать руками. Я подскажу каждое нажатие.')

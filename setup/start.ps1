@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Stream', 'FaceSwap', 'Voice', 'VoiceSettings', 'Train', 'LLM')]
+    [ValidateSet('Stream', 'FaceSwap', 'Voice', 'VoiceSettings', 'Train', 'LLM', 'Body')]
     [string]$Mode
 )
 
@@ -13,6 +13,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\voice.ps1')
 . (Join-Path $PSScriptRoot 'lib\llm.ps1')
+. (Join-Path $PSScriptRoot 'lib\wsl.ps1')
+. (Join-Path $PSScriptRoot 'lib\body.ps1')
 . (Join-Path $PSScriptRoot 'lib\guide.ps1')
 
 # --- Общее -------------------------------------------------------------------
@@ -281,7 +283,7 @@ function Invoke-ModeStream {
     # --- Видеопамять
     $loaded = @(Get-LoadedModelList)
     $heavy = @($loaded | Where-Object { $_ -match $script:Cfg.LlmTagMax -or $_ -like "$($script:Cfg.LlmAliasMax)*" })
-    if ($heavy.Count) {
+    if ($heavy.Count -and -not (Get-Setting 'bodyEnabled' $false)) {
         Write-Note 'В видеопамяти сейчас большая модель ИИ-чата (q6_K). Вместе со стримом она не поместится, выгружаю.'
         Stop-OllamaModel
     }
@@ -298,9 +300,11 @@ function Invoke-ModeStream {
         }
     }
 
-    # --- 1. Голос
+    $bodyOn = [bool](Get-Setting 'bodyEnabled' $false)
+
+    # --- Голос
     if ($hasVoice) {
-        Write-Title '1 из 3.  Голос'
+        Write-Title 'Голос'
         if (Find-AppWindow $script:VoiceWindow) { Write-Ok 'Программа голоса уже открыта' }
         else {
             Open-BatWindow 'Start_Voice.bat'
@@ -313,8 +317,26 @@ function Invoke-ModeStream {
         Wait-Enter 'Голос включён? Нажмите Enter'
     }
 
-    # --- 2. Лицо
-    Write-Title '2 из 3.  Лицо'
+    # --- Тело. Запускается ДО лица: лицо берёт картинку уже с новым телом.
+    if ($bodyOn) {
+        Write-Title 'Тело'
+        if (Test-Path -LiteralPath (Get-BodyFile 'body-ready.flag')) { Write-Ok 'Замена тела уже работает' }
+        else {
+            Open-BatWindow 'Start_Body.bat'
+            Write-Info 'Открылось новое чёрное окно. Оно спросит про образ персонажа: ответьте в нём и вернитесь сюда.'
+            Write-Info 'Обычно тело готово через 1-3 минуты, в самый первый раз - до 25 минут.'
+            Write-Host '  Жду ' -NoNewline
+            if (Wait-BodyReady -Minutes 40) { Write-Host ''; Write-Ok 'Тело готово' }
+            else {
+                Write-Host ''
+                Write-Note 'Тело пока не готово. Посмотрите, что написано в его чёрном окне.'
+                if (Read-YesNo 'Продолжить стрим без замены тела?') { $bodyOn = $false }
+            }
+        }
+    }
+
+    # --- Лицо
+    Write-Title 'Лицо'
     if (Find-AppWindow $script:FaceWindow) { Write-Ok 'Программа замены лица уже открыта' }
     else {
         Open-BatWindow 'Start_FaceSwap.bat'
@@ -322,14 +344,15 @@ function Invoke-ModeStream {
         if (Wait-AppWindow $script:FaceWindow 180) { Write-Host ''; Write-Ok 'Окно замены лица открылось' }
         else { Write-Host ''; Write-Note 'Окно пока не появилось. Посмотрите, что написано в новом чёрном окне.' }
     }
-    if ($first) { Show-FirstFace }
+    if ($first) { Show-FirstFace -BodyOn:$bodyOn }
+    elseif ($bodyOn) { Write-Info 'Выберите лицо, камерой выберите "OBS Virtual Camera" и нажмите "В реальном времени".' }
     else { Write-Info 'Выберите лицо ("Выберите лицо"), камеру и нажмите "В реальном времени". Должно появиться окно "Live Preview".' }
     Wait-Enter 'Видите своё новое лицо в окне "Live Preview"? Нажмите Enter'
 
-    # --- 3. OBS
-    Write-Title '3 из 3.  OBS'
+    # --- OBS
+    Write-Title 'OBS'
     Open-Obs
-    if ($first) { Show-FirstObs -HasVoice $hasVoice -AudioMode ([string](Get-Setting 'audioMode' 'cable')) }
+    if ($first) { Show-FirstObs -HasVoice $hasVoice -AudioMode ([string](Get-Setting 'audioMode' 'cable')) -BodyOn:$bodyOn }
     Write-Title 'Проверьте перед эфиром'
     Show-LiveChecklist
     Wait-Enter 'Всё проверили? Нажмите Enter'
@@ -338,6 +361,134 @@ function Invoke-ModeStream {
     Write-Host '  Готово! Нажимайте в OBS кнопку "Начать трансляцию". Хорошего стрима!' -ForegroundColor Green
     Write-Info 'Чтобы закончить: в OBS "Остановить трансляцию", потом закройте окна программ и чёрные окна.'
     Wait-Enter 'Это окно можно закрыть: нажмите Enter'
+}
+
+# --- Замена тела -------------------------------------------------------------
+
+function Get-BodyFile { param([string]$Name) return (Join-Path $script:P.State $Name) }
+
+function Update-BodyBeat {
+    # "Пульс" для движка. Если окно закрыли и пульса нет две минуты, движок сам выключается и освобождает видеопамять.
+    Write-Utf8File -Path (Get-BodyFile 'body-beat.txt') -Text ([string][DateTime]::UtcNow.Ticks)
+}
+
+function Start-BodyServer {
+    if (-not (Test-BodyBuilt)) {
+        Stop-Install -Code '9-7' -Message 'Замена тела ещё не установлена.' -Fix @('Запустите 1_Install.bat -> "Замена тела" и ответьте "Да".')
+    }
+    if (@(Get-LoadedModelList).Count) { Write-Info 'Выгружаю ИИ-чат: вместе с заменой тела он не помещается в видеопамять.'; Stop-OllamaModel }
+    Update-BodyBeat
+    if (Test-BodyServer) { Write-Ok 'Движок тела уже работает'; return }
+
+    $gpu = @(Get-GpuInfo)
+    if ($gpu.Count) {
+        $free = [math]::Round(($gpu[0].MemoryMb - $gpu[0].UsedMb) / 1024)
+        if ($free -lt 26) { Write-Note "Свободно видеопамяти: $free ГБ, а нужно 26. Закройте игры, браузер и замену лица, иначе движок может не запуститься." }
+    }
+    Copy-BodyFile
+    New-Folder $script:P.Logs
+    $log = Join-Path $script:P.Logs ('body-engine-{0:yyyy-MM-dd_HH-mm-ss}.log' -f (Get-Date))
+    $beat = ConvertTo-WslPath (Get-BodyFile 'body-beat.txt')
+    $process = Start-Process -FilePath (Get-WslExe) -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" `
+        -ArgumentList "-d $($script:BodyDistro) -u root --cd / --exec bash /opt/aistream/bin/start-server.sh $($script:BodyPort) $beat"
+
+    Write-Info 'Запускаю движок тела. Обычно это 1-3 минуты.'
+    Write-Note 'В САМЫЙ ПЕРВЫЙ раз - до 25 минут: движок один раз настраивается под вашу видеокарту. Не закрывайте окно.'
+    Write-Host '  Жду ' -NoNewline
+    $began = Get-Date
+    while (((Get-Date) - $began).TotalMinutes -lt 35) {
+        Start-Sleep -Seconds 3
+        Update-BodyBeat
+        if (Test-BodyServer) { Write-Host ''; Write-Ok 'Движок тела готов'; return }
+        Write-Host '.' -NoNewline -ForegroundColor DarkGray
+        if ($process.HasExited) { break }
+    }
+    Write-Host ''
+    $tail = @(Get-Content -LiteralPath $log -Tail 15 -Encoding UTF8 -ErrorAction SilentlyContinue) + @(Get-Content -LiteralPath "$log.err" -Tail 15 -Encoding UTF8 -ErrorAction SilentlyContinue)
+    foreach ($line in $tail) { Write-Dim $line }
+    Stop-BodyServer
+    $memory = ($tail -join ' ') -match 'out of memory|Killed|Cannot allocate'
+    $reason = if ($memory) { 'Движку тела не хватило памяти.' } else { 'Движок тела не запустился.' }
+    Stop-Install -Code '9-7' -Message $reason -Fix @(
+        'Закройте игры, браузер, замену лица, OBS и ИИ-чат, потом запустите ещё раз.',
+        'Перезагрузите компьютер и запустите ещё раз.',
+        'Не помогло? Запустите 3_Collect_Logs.bat и пришлите нам архив. Стримить пока можно без тела: 1_Install.bat -> "Замена тела" -> "Нет".'
+    )
+}
+
+function Write-BodyConfig {
+    param([int]$CameraIndex)
+    $file = Get-BodyFile 'body.json'
+    Write-Utf8File -Path $file -Text (@{
+            url          = "ws://127.0.0.1:$($script:BodyPort)/ws"
+            camera_index = $CameraIndex
+            prompt       = [string](Get-Setting 'bodyPrompt' '')
+            ref_image    = [string](Get-Setting 'bodyRef' '')
+            ready_flag   = (Get-BodyFile 'body-ready.flag')
+            beat_file    = (Get-BodyFile 'body-beat.txt')
+        } | ConvertTo-Json)
+    return $file
+}
+
+function Invoke-ModeBody {
+    Assert-Installed -Python $script:P.PyDlc -KeyFile (Join-Path $script:P.Dlc 'run.py')
+    if (-not (Get-Setting 'bodyEnabled' $false)) {
+        Stop-Install -Code '9-7' -Message 'Замена тела не включена.' -Fix @('Запустите 1_Install.bat -> "Замена тела" и ответьте "Да".')
+    }
+    Initialize-BodyLook
+    Write-Title 'Замена тела'
+    Write-Info "Образ сейчас: $(Get-Setting 'bodyLook' '')"
+    if (Read-YesNo 'Поменять образ (фигуру, волосы, одежду)?' -Default $false) { Select-BodyLook }
+
+    $camera = Find-BodyCameraIndex
+    if ($camera -lt 0) {
+        Write-Note 'Камера, которую вы выбирали раньше, сейчас не найдена. Выберем заново.'
+        Select-BodyCamera
+        $camera = Find-BodyCameraIndex
+        if ($camera -lt 0) { Stop-Install -Code '9-7' -Message 'Не нашёл камеру.' -Fix @('Подключите камеру и запустите ещё раз.') }
+    }
+    try {
+        Start-BodyServer
+        $config = Write-BodyConfig -CameraIndex $camera
+        Show-BodyGuide
+        Write-Note 'Это чёрное окно НЕ закрывайте: вместе с ним выключится замена тела. Можно свернуть.'
+        Set-PythonEnv
+        $run = Invoke-Logged -File $script:P.PyDlc -WorkDir $script:P.Root -LogName 'body' -Arguments @((Join-Path $script:P.Py 'body_bridge.py'), '--config', $config)
+    }
+    finally {
+        Remove-Item -LiteralPath (Get-BodyFile 'body-ready.flag') -Force -ErrorAction SilentlyContinue
+        Stop-BodyServer
+    }
+    switch ($run.Code) {
+        3 {
+            Stop-Install -Code '9-7' -Message 'Камера занята или отключена.' -Fix @(
+                'Закройте Zoom, Discord, Telegram и вкладки браузера с камерой. В OBS не должно быть источника с вашей камерой.',
+                'В замене лица должна быть выбрана камера "OBS Virtual Camera", а не ваша настоящая.', 'Запустите замену тела ещё раз.')
+        }
+        4 {
+            Stop-Install -Code '9-7' -Message 'Не открылась камера "OBS Virtual Camera".' -Fix @(
+                'Откройте OBS. Если справа внизу кнопка "Остановить виртуальную камеру", нажмите её.',
+                'Если не помогло, переустановите OBS с сайта obsproject.com/ru', 'Запустите замену тела ещё раз.')
+        }
+        5 {
+            Stop-Install -Code '9-7' -Message 'Не загрузилась проверка содержимого. Без неё замена тела не запускается.' -Fix @(
+                'Проверьте интернет и запустите 1_Install.bat -> "Проверить и починить всё".')
+        }
+        6 { Stop-Install -Code '9-7' -Message 'Движок тела перестал отвечать.' -Fix @('Запустите замену тела ещё раз.', 'Не помогло? Перезагрузите компьютер.') }
+    }
+}
+
+function Wait-BodyReady {
+    # Мост в своём окне создаёт этот файл, когда пошла картинка с новым телом.
+    param([int]$Minutes)
+    $flag = Get-BodyFile 'body-ready.flag'
+    $began = Get-Date
+    while (((Get-Date) - $began).TotalMinutes -lt $Minutes) {
+        if (Test-Path -LiteralPath $flag) { return $true }
+        Write-Host '.' -NoNewline -ForegroundColor DarkGray
+        Start-Sleep -Seconds 3
+    }
+    return $false
 }
 
 # --- Запуск ------------------------------------------------------------------
@@ -351,7 +502,7 @@ try {
         if (Test-Path -LiteralPath $other) { & $other -Mode $Mode; exit $LASTEXITCODE }
     }
     Initialize-PathTable $root
-    $titles = @{ Stream = 'ИИ-стрим'; FaceSwap = 'ИИ-стрим: лицо'; Voice = 'ИИ-стрим: голос'; VoiceSettings = 'ИИ-стрим: настройки голоса'; Train = 'ИИ-стрим: обучение голоса'; LLM = 'ИИ-стрим: чат' }
+    $titles = @{ Stream = 'ИИ-стрим'; FaceSwap = 'ИИ-стрим: лицо'; Voice = 'ИИ-стрим: голос'; VoiceSettings = 'ИИ-стрим: настройки голоса'; Train = 'ИИ-стрим: обучение голоса'; LLM = 'ИИ-стрим: чат'; Body = 'ИИ-стрим: тело' }
     Initialize-Console -Title $titles[$Mode] -KeepAwake
     Update-EnvPath
     switch ($Mode) {
@@ -361,6 +512,7 @@ try {
         'VoiceSettings' { Invoke-ModeVoiceSettings }
         'Train' { Invoke-ModeTrain }
         'LLM' { Invoke-ModeLlm }
+        'Body' { Invoke-ModeBody }
     }
     exit 0
 }

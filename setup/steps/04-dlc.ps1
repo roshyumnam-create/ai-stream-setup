@@ -115,7 +115,7 @@ function Install-DlcModel {
 }
 
 function Invoke-StepDlc {
-    Write-StepIntro -Number '4' -Total 8 -Title 'Замена лица (Deep-Live-Cam)' -Time '20-60 минут, зависит от интернета' -What @(
+    Write-StepIntro -Number '4' -Total 9 -Title 'Замена лица (Deep-Live-Cam)' -Time '20-60 минут, зависит от интернета' -What @(
         'Скачаю программу замены лица, её библиотеки и модели: всего около 8 ГБ.'
     ) -See @(
         'Много английских строк и полосы загрузки. Это нормально.',

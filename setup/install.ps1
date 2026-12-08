@@ -17,6 +17,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\voice.ps1')
 . (Join-Path $PSScriptRoot 'lib\llm.ps1')
+. (Join-Path $PSScriptRoot 'lib\wsl.ps1')
+. (Join-Path $PSScriptRoot 'lib\body.ps1')
 foreach ($file in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'steps') -Filter '*.ps1' | Sort-Object Name) { . $file.FullName }
 
 $script:LogFile = ''
@@ -98,7 +100,7 @@ function Select-TargetRoot {
 function Copy-ToTarget {
     param([string]$Source, [string]$Target)
     New-Folder $Target
-    $skip = @('.git', '.github', 'dev', 'app', 'venv', 'state', 'logs', 'tmp', 'faces', 'voice-dataset', 'ollama-models') | ForEach-Object { Join-Path $Source $_ }
+    $skip = @('.git', '.github', 'dev', 'app', 'venv', 'state', 'logs', 'tmp', 'faces', 'voice-dataset', 'ollama-models', 'wsl') | ForEach-Object { Join-Path $Source $_ }
     Copy-Tree -From $Source -To $Target -Code '0-5' -ExcludeDirs $skip
     # Пометка "файл из интернета" вызывала бы предупреждение Windows при каждом запуске ярлыка.
     foreach ($item in Get-ChildItem -LiteralPath $Target -File) { Unblock-File -LiteralPath $item.FullName }
@@ -122,7 +124,8 @@ $script:Steps = @(
     @{ Id = '5'; Title = 'Замена голоса'; Time = '10-30 мин'; Always = $false; Action = { Invoke-StepRvc } }
     @{ Id = '6'; Title = 'ИИ-чат'; Time = '15-60 мин'; Always = $false; Action = { Invoke-StepLlm } }
     @{ Id = '7'; Title = 'Настройка голоса'; Time = '2-3 мин'; Always = $false; Action = { Invoke-StepVoice } }
-    @{ Id = '8'; Title = 'Ярлыки и проверка'; Time = '2-10 мин'; Always = $false; Action = { Invoke-StepFinish } }
+    @{ Id = '8'; Title = 'Замена тела (по желанию)'; Time = '0 или 1-3 ч'; Always = $false; Action = { Invoke-StepBody } }
+    @{ Id = '9'; Title = 'Ярлыки и проверка'; Time = '2-10 мин'; Always = $false; Action = { Invoke-StepFinish } }
 )
 
 function Show-StepTable {
@@ -139,9 +142,11 @@ function Show-Welcome {
     Write-Info 'Что получится в итоге:'
     Write-Info '   - ваше лицо в камере заменяется на лицо персонажа;'
     Write-Info '   - ваш голос заменяется на голос персонажа;'
-    Write-Info '   - рядом работает ИИ-чат, прямо на вашем компьютере.'
+    Write-Info '   - рядом работает ИИ-чат, прямо на вашем компьютере;'
+    Write-Info '   - по желанию: заменяется и тело (это тяжёлый шаг 8, его можно пропустить).'
     Write-Host ''
-    Write-Info 'Всего 8 шагов, примерно 1-3 часа. Почти всё время - загрузка, сидеть рядом не нужно.'
+    Write-Info '8 обязательных шагов и 1 необязательный (замена тела), примерно 1-3 часа.'
+    Write-Info 'Почти всё время - загрузка, сидеть рядом не нужно.'
     Show-StepTable
     Write-Host ''
     Write-Info 'Полезно знать:'
@@ -175,19 +180,22 @@ function Show-ResumeMenu {
         if ($pick -eq 3) { Complete-Wizard 0 }
         return
     }
+    $bodyLabel = if (Get-Setting 'bodyEnabled' $false) { 'Замена тела: выключить или переустановить' } else { 'Замена тела: включить' }
     $pick = Read-Menu -Question 'Всё уже установлено. Что делаем?' -Options @(
         'Выйти',
         'Заново выбрать микрофон и голос',
         'Виртуальный кабель заново',
         'Скачать другую модель ИИ-чата',
+        $bodyLabel,
         'Проверить и починить всё (готовое повторно не скачивается)'
     ) -Default 1
     switch ($pick) {
         1 { Complete-Wizard 0 }
-        2 { Reset-Step @('7', '8') }
-        3 { Reset-Step @('3', '7', '8') }
-        4 { Reset-Step @('6', '8') }
-        5 { Reset-Step @($script:Steps | ForEach-Object { $_.Id }) }
+        2 { Reset-Step @('7', '9') }
+        3 { Reset-Step @('3', '7', '9') }
+        4 { Reset-Step @('6', '9') }
+        5 { Set-Setting 'bodyChoice' ''; Reset-Step @('8', '9') }
+        6 { Reset-Step @($script:Steps | ForEach-Object { $_.Id }) }
     }
 }
 

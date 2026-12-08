@@ -66,7 +66,7 @@ function Install-RvcModel {
 }
 
 function Invoke-StepRvc {
-    Write-StepIntro -Number '5' -Total 8 -Title 'Замена голоса (RVC)' -Time '10-30 минут' -What @(
+    Write-StepIntro -Number '5' -Total 9 -Title 'Замена голоса (RVC)' -Time '10-30 минут' -What @(
         'Скачаю программу замены голоса, её библиотеки и базовые модели.'
     ) -See @('То же, что на прошлом шаге: английские строки и полосы загрузки.') -Do @('Ничего. Не закрывайте это окно.')
 

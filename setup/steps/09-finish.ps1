@@ -1,4 +1,4 @@
-﻿# Шаг 8. Ярлыки и итоговая проверка.
+﻿# Шаг 9. Ярлыки и итоговая проверка.
 
 $script:ResumeShortcut = 'Продолжить установку ИИ-стрима'
 
@@ -28,6 +28,11 @@ function Install-Shortcut {
         @{ Name = '4. ИИ-чат'; File = 'Start_LLM.bat'; Icon = 'shell32.dll,23' }
         @{ Name = '5. Обучить голос'; File = 'Train_Voice.bat'; Icon = 'mmres.dll,4' }
         @{ Name = '6. Настройки голоса (микрофон, высота)'; File = 'Voice_Settings.bat'; Icon = 'shell32.dll,21' }
+    )
+    if (Get-Setting 'bodyEnabled' $false) {
+        $items += @{ Name = '7. Замена тела (и выбор образа)'; File = 'Start_Body.bat'; Icon = 'imageres.dll,109' }
+    }
+    $items += @(
         @{ Name = 'Проверка, всё ли работает'; File = '2_Check.bat'; Icon = 'shell32.dll,77' }
         @{ Name = 'Собрать логи для помощи'; File = '3_Collect_Logs.bat'; Icon = 'shell32.dll,54' }
         @{ Name = 'Мастер установки'; File = '1_Install.bat'; Icon = 'shell32.dll,162' }
@@ -60,7 +65,7 @@ function Clear-InstallTemp {
 }
 
 function Invoke-StepFinish {
-    Write-StepIntro -Number '8' -Total 8 -Title 'Ярлыки и проверка' -Time '2-10 минут' -What @(
+    Write-StepIntro -Number '9' -Total 9 -Title 'Ярлыки и проверка' -Time '2-10 минут' -What @(
         'Сделаю ярлыки на рабочем столе и проверю, что всё работает.'
     ) -See @('Список проверок: зелёное [ ОК ] - хорошо, красное [НЕТ] - нужно исправить.', 'Проверка видеокарты в первый раз может думать до 10 минут: видеокарта готовит свой кэш.') -Do @('Подождите.')
 
@@ -72,7 +77,7 @@ function Invoke-StepFinish {
 
     & (Join-Path $script:P.Setup 'check.ps1') -FromInstaller
     if ($LASTEXITCODE -ne 0) {
-        Stop-Install -Code '8-1' -Message "Итоговая проверка нашла проблемы: $LASTEXITCODE шт. Они отмечены выше красным [НЕТ]." -Fix @(
+        Stop-Install -Code '9-9' -Message "Итоговая проверка нашла проблемы: $LASTEXITCODE шт. Они отмечены выше красным [НЕТ]." -Fix @(
             'Под каждой красной строкой написано, что сделать. Сделайте это.',
             'Выберите ниже "Попробовать ещё раз".',
             'Если не получается, запустите 3_Collect_Logs.bat и пришлите нам архив с рабочего стола.'
@@ -93,6 +98,9 @@ function Show-FinalScreen {
         'Запустите рабочий стол -> "ИИ-стрим - начать". На вопрос "Запускаете впервые?" ответьте "Да": вас проведут по всем настройкам.',
         'Первый запуск замены лица долгий, до 10 минут: видеокарта готовит свой кэш. Дальше будет быстро.'
     )
+    if (Get-Setting 'bodyEnabled' $false) {
+        $steps += 'Замена тела включена. В самый первый раз она готовится до 25 минут, потом 1-3 минуты.'
+    }
     Write-Numbered $steps
     Write-Host ''
     Write-Info 'Подробная инструкция с картинками: рабочий стол -> "ИИ-стрим - ИНСТРУКЦИЯ". Сейчас она откроется.'

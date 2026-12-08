@@ -7,6 +7,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
+. (Join-Path $PSScriptRoot 'lib\wsl.ps1')
 
 $root = Split-Path -Parent $PSScriptRoot
 $installed = Get-InstalledRoot
@@ -56,6 +57,12 @@ Save-Part 'models.txt' {
 Save-Part 'ollama.txt' {
     $cmd = Get-Command 'ollama.exe' -ErrorAction SilentlyContinue
     if ($null -ne $cmd) { (Invoke-NativeText $cmd.Source @('--version')).Text; (Invoke-NativeText $cmd.Source @('list')).Text; (Invoke-NativeText $cmd.Source @('ps')).Text } else { 'ollama не найдена' }
+}
+Save-Part 'body.txt' {
+    "bodyEnabled=$(Get-Setting 'bodyEnabled' $false)  bodyChoice=$(Get-Setting 'bodyChoice' '')"
+    (Invoke-Wsl @('--version')).Text
+    (Invoke-Wsl @('--list', '--verbose')).Text
+    if (Test-BodyDistro) { (Invoke-BodyShell 'ls -1 /opt/aistream/stamps; df -h /; free -g; /usr/lib/wsl/lib/nvidia-smi; du -sh /opt/aistream/checkpoints /opt/aistream/env').Text }
 }
 
 # Журналы: последние 15 файлов, у больших берём только хвост.
