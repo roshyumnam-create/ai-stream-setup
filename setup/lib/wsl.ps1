@@ -113,7 +113,7 @@ function Copy-BodyFile {
     # Кладёт в среду движка свежие скрипты и готовые колёса.
     $source = ConvertTo-WslPath (Join-Path $script:P.Setup 'wsl')
     $wheels = ConvertTo-WslPath (Join-Path $script:P.Wheels 'body')
-    $result = Invoke-BodyShell "mkdir -p /opt/aistream/bin && cp -f '$source'/*.sh '$source'/*.py /opt/aistream/bin/ && sed -i 's/\r`$//' /opt/aistream/bin/*.sh && { [ ! -d '$wheels' ] || { mkdir -p /opt/aistream/bin/wheels && cp -f '$wheels'/*.whl /opt/aistream/bin/wheels/; }; }"
+    $result = Invoke-BodyShell "mkdir -p /opt/aistream/bin && cp -f '$source'/* /opt/aistream/bin/ && sed -i 's/\r`$//' /opt/aistream/bin/*.sh && { [ ! -d '$wheels' ] || { mkdir -p /opt/aistream/bin/wheels && cp -f '$wheels'/*.whl /opt/aistream/bin/wheels/; }; }"
     if ($result.Code -ne 0) {
         Stop-Install -Code '8-2' -Message "Не удалось передать файлы движку: $($result.Text.Trim())" -Fix @('Перезагрузите компьютер и повторите шаг.')
     }

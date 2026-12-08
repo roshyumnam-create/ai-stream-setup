@@ -44,4 +44,16 @@ if load_dit_streamed is not None:
 from xvideo.serving import serve_joyomni_streaming as server  # noqa: E402
 
 if __name__ == "__main__":
+    if os.environ.get("AIS_CHECK") == "1":
+        # Проверка из build.sh: все библиотеки загрузились, сервер понял все свои настройки - и хватит.
+        import argparse
+
+        parse_args = argparse.ArgumentParser.parse_args
+
+        def parse_and_stop(self, *args, **kwargs):
+            parse_args(self, *args, **kwargs)
+            print("AIS_ARGS_OK", flush=True)
+            sys.exit(0)
+
+        argparse.ArgumentParser.parse_args = parse_and_stop
     server.main()

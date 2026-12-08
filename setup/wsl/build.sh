@@ -94,8 +94,14 @@ fi
 if ! have pydeps; then
     say "5 из 7. Библиотеки нейросетей (около 5 ГБ, 10-30 минут)"
     retry "$PY" -m pip install -q --upgrade pip "setuptools<81" wheel
-    retry "$PY" -m pip install --progress-bar off -r "$REPO/deploy/requirements.txt"
-    retry "$PY" -m pip install -q "huggingface_hub"
+    # constraints.txt - версии, с которыми сборка проверена. Без него через месяц может встать несовместимое.
+    cons=()
+    if [ -s "$BIN/constraints.txt" ]; then cons=(-c "$BIN/constraints.txt"); fi
+    retry "$PY" -m pip install --progress-bar off "${cons[@]}" -r "$REPO/deploy/requirements.txt"
+    retry "$PY" -m pip install -q "${cons[@]}" "huggingface_hub"
+    if [ -n "${AIS_WHEELS_OUT:-}" ]; then
+        "$PY" -m pip list --format=freeze | grep -viE '^(pip|setuptools|wheel)==' > "$AIS_WHEELS_OUT/constraints.txt"
+    fi
     mark pydeps
 fi
 
@@ -188,7 +194,13 @@ import sageattention  # noqa: F401
 
 print("  ускорители загружаются")
 PYCODE
-"$PY" "$BIN/serve.py" --help > /dev/null
+# Настоящий запуск, но с выходом сразу после разбора настроек: модели не загружаются.
+AIS_CHECK=1 bash "$BIN/start-server.sh" 8791 > "$ROOT/check.log" 2>&1 || true
+if ! grep -q AIS_ARGS_OK "$ROOT/check.log"; then
+    tail -20 "$ROOT/check.log"
+    echo "  Сервер не запускается"
+    exit 42
+fi
 echo "  сервер запускается"
 
 rm -rf "$TMP"

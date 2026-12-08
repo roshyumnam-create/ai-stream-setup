@@ -30,12 +30,13 @@ jobs:
             -e AIS_SKIP_GPU=1 -e AIS_SKIP_WEIGHTS=1 -e AIS_WHEELS_OUT=/out ubuntu:24.04 bash -c '
               set -e
               mkdir -p /opt/aistream/bin
-              cp /repo/setup/wsl/*.sh /repo/setup/wsl/*.py /opt/aistream/bin/
+              cp /repo/setup/wsl/* /opt/aistream/bin/
               bash /opt/aistream/bin/build.sh'
           ls -la out
           df -h /
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: body-wheels
-          path: out/*.whl
+          path: out/*
           if-no-files-found: error
