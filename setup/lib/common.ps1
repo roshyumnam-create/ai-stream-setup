@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 # --- Версии и адреса ---------------------------------------------------------
 
 $script:Cfg = @{
-    SetupVersion  = '1.0'
+    SetupVersion  = '1.1'
     FolderName    = 'AIStream'
     RegKey        = 'HKCU:\Software\AIStream'
     MinDriver     = 570
