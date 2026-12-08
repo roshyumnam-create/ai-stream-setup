@@ -105,18 +105,26 @@ build_accelerators() {
     retry "$CONDA/bin/conda" install -y -q -p "$ENVDIR" -c conda-forge \
         "cuda-nvcc=12.8" "cuda-cudart-dev=12.8" libcublas-dev libcusparse-dev libcusolver-dev
     export CUDA_HOME="$ENVDIR"
+    # Одна компиляция занимает до 5 ГБ памяти. Запустить больше, чем помещается, - значит упасть с кодом 137.
+    local jobs cores
+    jobs=$(( $(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo) / 5 ))
+    cores="$(nproc)"
+    if [ "$jobs" -gt "$cores" ]; then jobs="$cores"; fi
+    if [ "$jobs" -lt 1 ]; then jobs=1; fi
+    echo "  Одновременных компиляций: $jobs"
+    export MAX_JOBS="$jobs" EXT_PARALLEL=1
     local out="$TMP/wheels"
     rm -rf "$out" "$TMP/SageAttention" "$TMP/cutlass"
     mkdir -p "$out"
     retry git clone -q https://github.com/thu-ml/SageAttention.git "$TMP/SageAttention"
     git -C "$TMP/SageAttention" checkout -q "$SAGE_SHA"
     git -C "$TMP/SageAttention" apply "$REPO/deploy/sageattention-cudagraph-stream.patch"
-    TORCH_CUDA_ARCH_LIST=12.0 EXT_PARALLEL=4 NVCC_APPEND_FLAGS="--threads 4" MAX_JOBS=8 \
-        "$PY" -m pip wheel --no-build-isolation --no-deps -w "$out" "$TMP/SageAttention"
+    TORCH_CUDA_ARCH_LIST=12.0 \
+        "$PY" -m pip wheel -v --no-build-isolation --no-deps -w "$out" "$TMP/SageAttention"
     retry git clone -q --filter=blob:none https://github.com/NVIDIA/cutlass.git "$TMP/cutlass"
     git -C "$TMP/cutlass" checkout -q "$CUTLASS_SHA"
     JOYOMNI_OPS_CUDA_ARCHS="$CUDA_ARCH" JOYOMNI_OPS_CUTLASS_DIR="$TMP/cutlass" \
-        "$PY" -m pip wheel --no-build-isolation --no-deps -w "$out" "$REPO/deploy/joyomni_ops"
+        "$PY" -m pip wheel -v --no-build-isolation --no-deps -w "$out" "$REPO/deploy/joyomni_ops"
     "$PY" -m pip install --force-reinstall --no-deps "$out"/*.whl
     if [ -n "${AIS_WHEELS_OUT:-}" ]; then mkdir -p "$AIS_WHEELS_OUT" && cp "$out"/*.whl "$AIS_WHEELS_OUT/"; fi
     rm -rf "$TMP/SageAttention" "$TMP/cutlass"
