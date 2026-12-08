@@ -381,13 +381,14 @@ async def one_session(cfg, camera, gate):
                     return
 
         tasks = [asyncio.ensure_future(job()) for job in (sender, pinger, receiver)]
-        done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-        for task in pending:
-            task.cancel()
-        await asyncio.gather(*pending, return_exceptions=True)
-        for task in done:
-            error = task.exception()
-            if error is not None and not stats["recv"]:
+        try:
+            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            for task in tasks:
+                task.cancel()
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+        for error in results:
+            if isinstance(error, Exception) and not stats["recv"]:
                 log(f"связь прервалась: {error}")
     return stats["recv"]
 

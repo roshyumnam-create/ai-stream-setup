@@ -19,7 +19,12 @@ function Invoke-Wsl {
     return [pscustomobject]@{ Code = $result.Code; Text = ($result.Text -replace "`0", ''); Lines = @($result.Lines | ForEach-Object { $_ -replace "`0", '' }) }
 }
 
-function Test-WslReady { return ((Invoke-Wsl @('--status')).Code -eq 0) }
+function Test-WslReady {
+    # Сам wsl.exe может быть на месте, а нужный ему компонент Windows - ещё выключен. Проверяем оба.
+    if ((Invoke-Wsl @('--status')).Code -ne 0) { return $false }
+    $feature = Get-CimInstance Win32_OptionalFeature -Filter "Name='VirtualMachinePlatform'" -ErrorAction SilentlyContinue
+    return (-not $feature -or $feature.InstallState -eq 1)
+}
 
 function Test-BodyDistro {
     $list = Invoke-Wsl @('--list', '--quiet')
@@ -55,7 +60,7 @@ function Stop-ForBios {
         'Перезагрузите компьютер и сразу часто нажимайте клавишу Del (иногда F2, F10 или F12), пока не откроется BIOS.',
         'Найдите пункт "Intel Virtualization Technology", "VT-x" (Intel) или "SVM Mode" (AMD). Обычно он в разделе Advanced или CPU.',
         'Переключите его в Enabled. Нажмите F10 и подтвердите сохранение.',
-        'Запустите 1_Install.bat ещё раз. Не получается? На шаге 8 выберите "Нет": лицо и голос работают и без этого.'
+        'Запустите 1_Install.bat ещё раз. Не получается? Повторите шаг и ответьте "Нет": лицо и голос работают и без этого.'
     )
 }
 
@@ -69,7 +74,7 @@ function Enable-Wsl {
         Stop-Install -Code '8-2' -Message 'Компонент Windows "WSL2" не включился даже после перезагрузки.' -Fix @(
             'Откройте Параметры -> Центр обновления Windows и установите все обновления.',
             'Перезагрузите компьютер и снова запустите 1_Install.bat.',
-            'Не получается? На шаге 8 выберите "Нет": лицо и голос работают и без этого.'
+            'Не получается? Повторите шаг и ответьте "Нет": лицо и голос работают и без этого.'
         )
     }
     Write-Info 'Включаю компонент Windows "WSL2" (скачается около 300 МБ, 2-5 минут).'
@@ -93,7 +98,7 @@ function Install-BodyDistro {
         Stop-Install -Code '8-2' -Message "Не удалось создать среду для движка тела: $($result.Text.Trim())" -Fix @(
             'Откройте Параметры -> Центр обновления Windows и установите все обновления.',
             'Перезагрузите компьютер и снова запустите 1_Install.bat.',
-            'Не получается? На шаге 8 выберите "Нет": лицо и голос работают и без этого.'
+            'Не получается? Повторите шаг и ответьте "Нет": лицо и голос работают и без этого.'
         )
     }
     Write-Ok 'Среда для движка создана'

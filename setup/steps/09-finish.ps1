@@ -53,6 +53,7 @@ function Install-Shortcut {
         try { New-DesktopShortcut @link }
         catch { Write-Note "Ярлык '$($link.Name)' не создался: $($_.Exception.Message)" }
     }
+    if (-not (Get-Setting 'bodyEnabled' $false)) { Remove-Item -LiteralPath (Join-Path $folder '7. Замена тела (и выбор образа).lnk') -Force -ErrorAction SilentlyContinue }
     Remove-Item -LiteralPath (Join-Path $desktop "$($script:ResumeShortcut).lnk") -Force -ErrorAction SilentlyContinue
 }
 

@@ -43,7 +43,7 @@ function Test-BodyResource {
         Stop-Install -Code '8-1' -Message "Мало места на диске ${drive} Свободно $free ГБ, а для замены тела нужно 85 ГБ." -Fix @(
             'Очистите Корзину. Параметры -> Система -> Память -> Временные файлы: удалите ненужное.',
             'Удалите или перенесите на другой диск большие игры и видео.',
-            'Повторите шаг. Или выйдите, снова запустите 1_Install.bat и на шаге 8 выберите "Нет".'
+            'Повторите шаг. Не хотите освобождать место? Повторите шаг и ответьте "Нет": лицо и голос работают и без этого.'
         )
     }
     Write-Ok "Свободно на диске: $free ГБ"
@@ -60,7 +60,7 @@ function Install-BodyEngine {
         'Проверьте, что в браузере открываются huggingface.co и github.com. Если нет, попробуйте VPN.',
         'Если выше написано AIS_ERROR_GPU, обновите драйвер NVIDIA с сайта nvidia.com и перезагрузите компьютер.',
         'Повторите шаг: уже скачанное сохранилось.',
-        'Не получается? Выйдите, снова запустите 1_Install.bat и на шаге 8 выберите "Нет": лицо и голос будут работать.'
+        'Не получается? Повторите шаг и ответьте "Нет": лицо и голос работают и без этого.'
     )
     if (-not (Test-BodyBuilt)) {
         Stop-Install -Code '8-3' -Message 'Установка движка тела закончилась не до конца.' -Fix @('Повторите шаг: готовое повторно не скачивается.', 'Не помогло? Пришлите нам логи (3_Collect_Logs.bat).')
@@ -84,12 +84,18 @@ function Invoke-StepBody {
         'Могу добавить замену тела: одежды, волос и фигуры. Это необязательно.'
     ) -Do @('Прочитайте и ответьте на один вопрос. Не уверены? Выбирайте "Нет": включить можно в любой момент.')
 
-    $choice = [string](Get-Setting 'bodyChoice' '')
-    if ($choice -ne 'yes') {
+    # Сразу после перезагрузки не переспрашиваем. Во всех остальных случаях спрашиваем: если установка
+    # тела не получается, человек должен иметь возможность ответить "Нет" и закончить без неё.
+    $afterReboot = [bool](Get-Setting 'bodyAfterReboot' $false)
+    Set-Setting 'bodyAfterReboot' $false
+    if (-not $afterReboot) {
         $was = [bool](Get-Setting 'bodyEnabled' $false)
-        if (-not $was) { Show-BodyIntro }
-        $question = if ($was) { 'Замена тела сейчас включена. Оставить?' } else { 'Включить замену тела?' }
-        if (-not (Read-YesNo $question -Default $was)) {
+        $started = ([string](Get-Setting 'bodyChoice' '') -eq 'yes')
+        if (-not ($was -or $started)) { Show-BodyIntro }
+        $question = 'Включить замену тела?'
+        if ($started) { $question = 'Продолжить установку замены тела? ("Нет" - закончить без неё)' }
+        if ($was) { $question = 'Замена тела сейчас включена. Оставить?' }
+        if (-not (Read-YesNo $question -Default ($was -or $started))) {
             Set-Setting 'bodyChoice' 'no'
             Set-Setting 'bodyEnabled' $false
             Write-Ok 'Хорошо, без замены тела.'
@@ -98,7 +104,6 @@ function Invoke-StepBody {
             }
             return
         }
-        # Запоминаем ответ: после перезагрузки мастер не будет спрашивать снова.
         Set-Setting 'bodyChoice' 'yes'
     }
 
@@ -110,7 +115,10 @@ function Invoke-StepBody {
     }
 
     Write-Sub '8.1  Готовлю Windows'
-    if (-not (Enable-Wsl)) { Invoke-Reboot }
+    if (-not (Enable-Wsl)) {
+        Set-Setting 'bodyAfterReboot' $true
+        Invoke-Reboot
+    }
     Install-BodyDistro
     Install-BodyEngine
     Install-BodyBridge
