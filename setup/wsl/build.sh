@@ -105,6 +105,8 @@ build_accelerators() {
     retry "$CONDA/bin/conda" install -y -q -p "$ENVDIR" -c conda-forge \
         "cuda-nvcc=12.8" "cuda-cudart-dev=12.8" libcublas-dev libcusparse-dev libcusolver-dev
     export CUDA_HOME="$ENVDIR"
+    # conda кладёт заголовки CUDA в targets/: nvcc их там находит, а обычный g++ - нет.
+    export CPATH="$ENVDIR/targets/x86_64-linux/include" LIBRARY_PATH="$ENVDIR/targets/x86_64-linux/lib:$ENVDIR/lib"
     # Одна компиляция занимает до 5 ГБ памяти. Запустить больше, чем помещается, - значит упасть с кодом 137.
     local jobs cores
     jobs=$(( $(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo) / 5 ))
