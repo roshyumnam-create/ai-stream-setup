@@ -1,0 +1,40 @@
+# Builds the insightface wheel once, so that people do not need Visual Studio Build Tools.
+# Run by hand: Actions -> build-insightface -> Run workflow. Put the artifact into wheels/.
+name: build-insightface
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=2.0,<3" cython setuptools wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip wheel insightface==0.7.3 --no-build-isolation --no-deps -w dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+      - name: Check that the wheel imports
+        shell: pwsh
+        run: |
+          $wheel = (Get-ChildItem dist/insightface-0.7.3-cp312-*win_amd64.whl).FullName
+          if (-not $wheel) { throw 'wheel not found' }
+          python -m venv test
+          test/Scripts/python -m pip install $wheel "numpy>=2.0,<3" "onnxruntime==1.26.0"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          test/Scripts/python -c "from insightface.app import FaceAnalysis; from insightface.thirdparty.face3d.mesh.cython import mesh_core_cython; import insightface; print('OK', insightface.__version__, mesh_core_cython.__file__)"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insightface-wheel
+          path: dist/insightface-*.whl
+          if-no-files-found: error

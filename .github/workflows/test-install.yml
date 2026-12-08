@@ -1,0 +1,47 @@
+# Runs the real wizard steps 4 and 5 (face and voice) on a clean Windows without a GPU.
+# Run by hand: Actions -> test-install -> Run workflow. Takes 20-40 minutes.
+name: test-install
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'Download models too (about 2.5 GB)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Encodings and lint (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\normalize.ps1 -CheckOnly
+          if ($LASTEXITCODE) { throw 'wrong file encodings' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\lint.ps1
+          if ($LASTEXITCODE) { throw 'lint problems' }
+      - name: Install face and voice
+        shell: powershell
+        env:
+          BASE_PYTHON: ${{ steps.python.outputs.python-path }}
+          WITH_MODELS: ${{ inputs.models }}
+        run: |
+          $extra = @()
+          if ($env:WITH_MODELS -ne 'true') { $extra += '-SkipModels' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File dev\test-install.ps1 -Root C:\AIStream -BasePython $env:BASE_PYTHON @extra
+          if ($LASTEXITCODE) { throw 'test install failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: C:\AIStream\logs
+          if-no-files-found: ignore

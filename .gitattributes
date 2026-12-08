@@ -1,0 +1,2 @@
+# Files are stored byte for byte, so the GitHub ZIP keeps CRLF in .bat and the BOM in .ps1.
+* -text

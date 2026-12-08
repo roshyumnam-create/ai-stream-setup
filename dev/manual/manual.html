@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-стрим: инструкция</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#1b2130;--dim:#5c6579;--line:#dfe3ea;--acc:#2457c5;--accbg:#e9effc;--ok:#1d7a46;--okbg:#e7f5ec;--warn:#8a5a00;--warnbg:#fff4d9;--bad:#b3261e;--badbg:#fdeceb;--con:#12161f;--conink:#d7deea}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f29;--ink:#e7ebf3;--dim:#9aa5b8;--line:#2c3442;--acc:#8ab0ff;--accbg:#1d2a45;--ok:#74d49b;--okbg:#16301f;--warn:#f0c264;--warnbg:#33290f;--bad:#ff9a92;--badbg:#3a1c1a;--con:#0b0e14;--conink:#d7deea}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--acc)}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px 40px 24px;border-right:1px solid var(--line);font-size:15px;line-height:1.4}
+nav b{display:block;margin:18px 0 6px;font-size:13px;color:var(--dim)}
+nav a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--accbg)}
+nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+main{padding:32px 40px 120px;min-width:0}
+main>section{margin-bottom:64px}
+h1{font-size:38px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:29px;line-height:1.2;margin:0 0 14px;padding-top:26px;border-top:3px solid var(--acc)}
+h3{font-size:22px;line-height:1.3;margin:38px 0 10px}
+h4{font-size:18px;margin:26px 0 8px}
+p,ul,ol{max-width:760px}
+p,li,td,summary,figcaption{overflow-wrap:anywhere}
+.lead{font-size:20px;color:var(--dim);max-width:720px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:14px 0 22px;max-width:800px}
+ol.steps>li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 50px 13px 60px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:13px;width:31px;height:31px;border-radius:50%;background:var(--acc);color:var(--card);font-weight:700;display:grid;place-items:center;font-size:16px}
+ol.steps>li>input{position:absolute;right:15px;top:17px;width:21px;height:21px;accent-color:var(--ok);cursor:pointer}
+ol.steps.plain>li{padding-right:18px}
+ol.steps>li.done{background:var(--okbg);border-color:transparent}
+ol.steps>li.done::before{background:var(--ok)}
+ol.steps p{margin:6px 0 0;color:var(--dim);font-size:16px}
+ol.steps ul{margin:6px 0 0;padding-left:20px}
+.b{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:6px;padding:0 7px;font-weight:600}
+kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 7px;font:600 15px "Segoe UI",sans-serif}
+code{font:15px Consolas,monospace;background:var(--accbg);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.box{border-radius:12px;padding:14px 18px;margin:16px 0;max-width:800px;background:var(--accbg)}
+.box>b:first-child{display:block;margin-bottom:3px}
+.box.ok{background:var(--okbg)}.box.ok>b:first-child{color:var(--ok)}
+.box.warn{background:var(--warnbg)}.box.warn>b:first-child{color:var(--warn)}
+.box.bad{background:var(--badbg)}.box.bad>b:first-child{color:var(--bad)}
+.box p{margin:5px 0}.box ul{margin:5px 0;padding-left:22px}
+pre.con{background:var(--con);color:var(--conink);border-radius:12px;padding:15px 18px;font:14.5px/1.5 Consolas,monospace;overflow:auto;max-width:800px;white-space:pre}
+pre.con i{font-style:normal;color:#6fe39c}pre.con u{text-decoration:none;color:#ffd75e}pre.con s{text-decoration:none;color:#ff8f87}pre.con em{font-style:normal;color:#67d4f1}
+.tw{overflow-x:auto;max-width:860px;margin:14px 0}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--accbg);font-size:15px}
+tr:last-child td{border-bottom:0}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin:22px 0;max-width:900px}
+.go a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink)}
+.go a:hover{border-color:var(--acc)}
+.go b{display:block;color:var(--acc);font-size:18px}
+.go span{color:var(--dim);font-size:15px}
+figure{margin:18px 0;max-width:860px}
+figure img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+figcaption{color:var(--dim);font-size:15px;margin-top:6px}
+.num{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#dc2626;color:#fff;font-weight:700;font-size:14px;vertical-align:1px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;max-width:860px}
+summary{cursor:pointer;padding:12px 18px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+details>div{padding:8px 18px 14px}
+details p,details ul,details ol{margin:8px 0}
+.find{width:100%;max-width:860px;font:inherit;padding:12px 16px;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink);margin:6px 0 12px}
+.obs{display:grid;grid-template-columns:1fr 1.2fr 1.4fr 1fr;gap:6px;background:#1e2027;color:#e6e6e6;border-radius:12px;padding:10px;max-width:860px;font-size:14px;overflow-x:auto}
+.obs .view{grid-column:1/-1;background:#0c0d11;height:180px;border-radius:8px;display:grid;place-items:center;position:relative;color:#8b93a5}
+.obs .view b{position:absolute;left:14px;top:12px;background:#000;color:#fff;padding:4px 10px;border-radius:5px;font-weight:600}
+.obs div.p{background:#2b2e38;border-radius:8px;padding:8px 10px;min-width:130px}
+.obs div.p>strong{display:block;border-bottom:1px solid #444a5a;margin-bottom:6px;padding-bottom:3px}
+.obs .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#3bb54a 60%,#d8c63c 60% 78%,#444 78%);margin:4px 0 8px}
+.obs .btn{background:#3c4150;border-radius:5px;padding:3px 8px;margin:4px 0;display:block}
+.obs .hl{outline:3px solid #dc2626;outline-offset:1px}
+.ans{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px 20px;max-width:800px}
+@media (max-width:900px){.obs{grid-template-columns:1fr 1fr}.obs div.p{min-width:0}ol.steps>li{padding:13px 44px 13px 54px}.wrap{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 80px}h1{font-size:31px}}
+@media print{nav,.find,ol.steps>li>input{display:none}.wrap{display:block}details>div{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="nav">
+<b>Начало</b>
+<a href="#start">С чего начать</a>
+<a href="#how">Как это работает</a>
+<a href="#need">Что понадобится</a>
+<a href="#rules">Правила использования</a>
+<b>Часть 1. Установка</b>
+<a href="#zip">1.1 Скачать и распаковать</a>
+<a href="#run">1.2 Запустить мастер</a>
+<a href="#wizard">1.3 Восемь шагов мастера</a>
+<a href="#desktop">1.4 Что появилось на столе</a>
+<b>Часть 2. Персонаж</b>
+<a href="#face-photo">2.1 Лицо: какое фото взять</a>
+<a href="#record">2.2 Голос: записать</a>
+<a href="#train">2.3 Обучение голоса</a>
+<b>Часть 3. Первый запуск</b>
+<a href="#first">3.1 Почему он долгий</a>
+<a href="#face">3.2 Включаем лицо</a>
+<a href="#voice">3.3 Включаем голос</a>
+<a href="#obs">3.4 Настраиваем OBS</a>
+<a href="#nocable">Звук без VB-CABLE</a>
+<a href="#sync">3.5 Губы и голос вместе</a>
+<b>Часть 4. Каждый день</b>
+<a href="#daily">4.1 Шпаргалка на каждый стрим</a>
+<a href="#llm">4.2 ИИ-чат</a>
+<a href="#quality">4.3 Сделать лучше</a>
+<b>Если не работает</b>
+<a href="#symptoms">Что случилось?</a>
+<a href="#codes">Коды ошибок</a>
+<a href="#logs">Как прислать нам логи</a>
+<a href="#faq">Удалить, обновить, перенести</a>
+</nav>
+<main>
+
+<section id="start">
+<h1>ИИ-стрим: полная инструкция</h1>
+<p class="lead">Ваше лицо в камере превращается в лицо персонажа, голос превращается в его голос, а рядом работает ИИ-чат. Здесь описано каждое нажатие. Программистом быть не нужно.</p>
+<div class="go">
+<a href="#zip"><b>Я только что скачал</b><span>Установка с самого начала</span></a>
+<a href="#face-photo"><b>Установка закончилась</b><span>Готовим лицо и голос персонажа</span></a>
+<a href="#daily"><b>Хочу начать стрим</b><span>Короткая шпаргалка</span></a>
+<a href="#symptoms"><b>Что-то не работает</b><span>Найти проблему и решение</span></a>
+</div>
+<div class="box"><b>Как читать эту инструкцию</b>
+<p>Идите сверху вниз и ставьте галочки справа от каждого шага: инструкция их запомнит, даже если вы закроете её. Слова <span class="b">вот так</span> означают кнопку или надпись на экране. <kbd>Enter</kbd> означает клавишу на клавиатуре.</p></div>
+<div class="tw"><table>
+<tr><th>Этап</th><th>Сколько займёт</th><th>Сколько нужно вас</th></tr>
+<tr><td>Часть 1. Установка</td><td>1–3 часа</td><td>15 минут, остальное — загрузка</td></tr>
+<tr><td>Часть 2. Лицо и голос персонажа</td><td>1–2 часа</td><td>30 минут, остальное — обучение</td></tr>
+<tr><td>Часть 3. Первый запуск и OBS</td><td>30 минут</td><td>30 минут</td></tr>
+<tr><td>Каждый следующий стрим</td><td>3 минуты</td><td>3 минуты</td></tr>
+</table></div>
+</section>
+
+<section id="how">
+<h2>Как это работает</h2>
+<svg viewBox="0 0 860 300" role="img" aria-label="Схема: камера идёт в программу замены лица, микрофон в программу замены голоса, обе в OBS, а OBS к зрителям" style="width:100%;max-width:860px;height:auto;font:600 15px 'Segoe UI',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+<g fill="var(--card)" stroke="var(--line)" stroke-width="2"><rect x="4" y="30" width="130" height="62" rx="12"/><rect x="4" y="150" width="130" height="62" rx="12"/><rect x="210" y="22" width="190" height="78" rx="12"/><rect x="210" y="142" width="190" height="78" rx="12"/><rect x="460" y="142" width="130" height="78" rx="12"/><rect x="650" y="62" width="90" height="118" rx="12"/><rect x="4" y="246" width="586" height="46" rx="12" stroke-dasharray="6 5"/></g>
+<g fill="var(--ink)" text-anchor="middle"><text x="69" y="66">Ваша камера</text><text x="69" y="186">Микрофон</text><text x="305" y="55">Deep-Live-Cam</text><text x="305" y="175">RVC</text><text x="525" y="175">VB-CABLE</text><text x="695" y="126">OBS</text><text x="812" y="126">Зрители</text><text x="297" y="275">ИИ-чат (Ollama) работает отдельно, в своём окне</text></g>
+<g fill="var(--dim)" text-anchor="middle" style="font-weight:400;font-size:14px"><text x="305" y="80">меняет лицо</text><text x="305" y="200">меняет голос</text><text x="525" y="200">«провод»</text></g>
+<g stroke="var(--acc)" stroke-width="2.5" fill="none" marker-end="url(#ar)"><path d="M136 61H206"/><path d="M136 181H206"/><path d="M402 181H456"/><path d="M402 61H560Q620 61 646 92"/><path d="M592 181Q625 181 647 160"/><path d="M742 121H776"/></g>
+</svg>
+<p>Картинка и звук идут двумя разными дорогами и встречаются в OBS. Поэтому лицо и голос включаются <b>в двух разных программах</b>: кнопка «В реальном времени» в Deep-Live-Cam меняет только лицо.</p>
+<div class="tw"><table>
+<tr><th>Слово</th><th>Что это</th></tr>
+<tr><td>Deep-Live-Cam</td><td>Программа, которая меняет лицо.</td></tr>
+<tr><td>RVC</td><td>Программа, которая меняет голос. Её окно называется «RVC - GUI».</td></tr>
+<tr><td>OBS</td><td>Программа для стрима. Собирает картинку и звук и отправляет зрителям.</td></tr>
+<tr><td>VB-CABLE</td><td>«Невидимый провод» внутри компьютера. Один конец называется <b>CABLE Input</b> (сюда RVC отдаёт голос), другой — <b>CABLE Output</b> (отсюда OBS его берёт).</td></tr>
+<tr><td>Ollama</td><td>Программа для ИИ-чата.</td></tr>
+<tr><td>Модель голоса</td><td>Файл со «слепком» голоса персонажа. Вы обучаете её сами, один раз.</td></tr>
+<tr><td>Чёрное окно</td><td>Окно с белым текстом на чёрном фоне. Через него программы пишут, что делают. Пока программа работает, его нельзя закрывать.</td></tr>
+</table></div>
+</section>
+
+<section id="need">
+<h2>Что понадобится</h2>
+<ul>
+<li>Компьютер с <b>Windows 11</b> и видеокартой <b>NVIDIA RTX 5090</b>.</li>
+<li><b>100 ГБ</b> свободного места на диске.</li>
+<li>Интернет: скачается 30–50 ГБ. Безлимитный и лучше по проводу.</li>
+<li><b>Веб-камера</b> и <b>микрофон</b>. Подойдёт гарнитура.</li>
+<li><b>Наушники</b>. С колонками микрофон будет ловить собственный звук, и получится эхо.</li>
+<li>Свет на лицо: окно или лампа <b>перед</b> вами, а не за спиной. От этого качество зависит сильнее всего.</li>
+</ul>
+</section>
+
+<section id="rules">
+<h2>Правила использования</h2>
+<div class="box bad"><b>Эти правила обязательны</b>
+<ul>
+<li><b>Чужие лица и голоса брать нельзя.</b> Только сгенерированные нейросетью (таких людей не существует) или людей, которые дали вам <b>письменное согласие</b>. Знаменитости, блогеры, знакомые без согласия — нельзя, даже в шутку.</li>
+<li><b>Зрители должны знать, что это ИИ-персонаж.</b> Плашка «ИИ-персонаж» видна на экране весь эфир. Нельзя выдавать персонажа за настоящего человека: ни в эфире, ни в личной переписке, ни чтобы просить деньги.</li>
+<li><b>NSFW-фильтр не отключать.</b> Мастер включает его сам.</li>
+</ul></div>
+<div class="box warn"><b>Что NSFW-фильтр умеет, а что нет</b>
+<p>В этой версии Deep-Live-Cam фильтр проверяет готовые картинки, видео и предпросмотр. Живую картинку с камеры он не проверяет. Поэтому за тем, что происходит в кадре, следите сами.</p></div>
+<div class="box warn"><b>Если зарабатываете на стриме</b>
+<p>Модели замены лица (InsightFace) их авторы разрешают использовать только в некоммерческих целях. Если на стриме есть реклама, подписки или донаты, сначала выясните вопрос с лицензией на сайте insightface.ai.</p></div>
+<details><summary>Образец письменного согласия (можно скопировать)</summary><div>
+<div class="ans">СОГЛАСИЕ на использование изображения и голоса
+
+Я, ____________________ (ФИО), дата рождения ____________,
+разрешаю ____________________ (ФИО) использовать моё изображение (лицо) и (или) мой голос для создания ИИ-персонажа «____________________».
+
+Разрешаю: обрабатывать фотографии и записи голоса нейросетями; показывать персонажа в прямых эфирах и видео на площадках: ____________________.
+Запрещаю: ____________________ (например, реклама, интимные и политические материалы).
+
+Срок: с __________ по __________.
+Я могу отозвать согласие письменно. После этого использование прекращается в течение ____ дней, а модели лица и голоса удаляются.
+
+Дата ____________   Подпись ____________</div>
+<p>Это простой образец, а не юридическая консультация. Для серьёзного проекта покажите его юристу.</p></div></details>
+</section>
+
+<section id="zip">
+<h2>Часть 1. Установка</h2>
+<h3>1.1 Скачать и распаковать</h3>
+<p>Если вам уже прислали ZIP-файл, начните сразу с шага 4.</p>
+<ol class="steps">
+<li>Откройте ссылку на репозиторий, которую вам прислали. Войдите в GitHub, если попросит.</li>
+<li>Нажмите зелёную кнопку <span class="b">Code</span> справа над списком файлов.</li>
+<li>В открывшемся меню внизу нажмите <span class="b">Download ZIP</span>. Файл скачается в папку «Загрузки».</li>
+<li>Откройте «Загрузки»: нажмите <kbd>Win</kbd>+<kbd>E</kbd> и слева выберите <span class="b">Загрузки</span>.</li>
+<li><b>Снимите блокировку.</b> Нажмите на ZIP-файл <b>правой</b> кнопкой мыши → <span class="b">Свойства</span>. Внизу поставьте галочку <span class="b">Разблокировать</span> → <span class="b">OK</span>.
+<p>Windows так помечает всё, что скачано из интернета. Без этого она будет мешать на каждом шаге. Если такой галочки нет — отлично, пропустите.</p></li>
+<li><b>Распакуйте.</b> Снова правой кнопкой на ZIP-файл → <span class="b">Извлечь все…</span> → <span class="b">Извлечь</span>.
+<p>Это обязательно! Если просто зайти внутрь ZIP двойным щелчком и запустить файл оттуда, ничего не выйдет.</p></li>
+</ol>
+
+<h3 id="run">1.2 Запустить мастер</h3>
+<ol class="steps">
+<li>Зайдите в распакованную папку. Если внутри неё ещё одна такая же, зайдите и в неё. Вы на месте, когда видите файл <b>1_Install</b>.</li>
+<li>Дважды щёлкните <b>1_Install</b> (у него может быть окончание <b>.bat</b>).</li>
+<li>Если появилось синее окно <b>«Система Windows защитила ваш компьютер»</b>: нажмите <span class="b">Подробнее</span>, затем <span class="b">Выполнить в любом случае</span>.</li>
+<li>Откроется чёрное окно. Прочитайте и нажмите <kbd>Enter</kbd>.</li>
+<li>Экран потемнеет, и Windows спросит: «Разрешить этому приложению вносить изменения на вашем устройстве?» Нажмите <span class="b">Да</span>.</li>
+<li>Откроется новое чёрное окно — это и есть мастер. Прочитайте правила, введите <kbd>1</kbd> и нажмите <kbd>Enter</kbd>.</li>
+</ol>
+<div class="box ok"><b>Как отвечать мастеру</b>
+<p>Мастер задаёт вопрос и показывает варианты с номерами. Нажмите цифру, потом <kbd>Enter</kbd>. Если просто нажать <kbd>Enter</kbd>, выберется рекомендованный вариант. Ошиблись — не страшно: почти всё можно поменять позже.</p></div>
+<div class="box"><b>Можно прерваться в любой момент</b>
+<p>Закройте окно, выключите компьютер, потеряйте интернет — не страшно. Потом снова запустите <b>1_Install</b>, и мастер продолжит с того же места. Скачанное заново качать не будет.</p></div>
+
+<h3 id="wizard">1.3 Восемь шагов мастера</h3>
+<div class="tw"><table>
+<tr><th>Шаг</th><th>Что делает</th><th>Что делать вам</th><th>Время</th></tr>
+<tr><td>1. Проверка компьютера</td><td>Windows, видеокарта, место, интернет</td><td>Ничего</td><td>1–2 мин</td></tr>
+<tr><td>2. Нужные программы</td><td>Ставит Python, FFmpeg, OBS, Ollama</td><td>Нажать «Да», если спросит</td><td>5–15 мин</td></tr>
+<tr><td><b>3. Аудиокабель</b></td><td>VB-CABLE</td><td><b>Поставить руками</b>, ниже подробно</td><td>3–5 мин</td></tr>
+<tr><td>4. Замена лица</td><td>Скачивает около 8 ГБ</td><td>Ничего, отдыхайте</td><td>20–60 мин</td></tr>
+<tr><td>5. Замена голоса</td><td>Скачивает ещё 2–3 ГБ</td><td>Ничего</td><td>10–30 мин</td></tr>
+<tr><td><b>6. ИИ-чат</b></td><td>Скачивает модель 18–41 ГБ</td><td><b>Ответить на один вопрос</b></td><td>15–60 мин</td></tr>
+<tr><td><b>7. Настройка голоса</b></td><td>Микрофон и высота</td><td><b>Выбрать микрофон</b></td><td>2–3 мин</td></tr>
+<tr><td>8. Ярлыки и проверка</td><td>Проверяет, что всё работает</td><td>Ничего</td><td>2–10 мин</td></tr>
+</table></div>
+<p>Время примерное, зависит от скорости интернета. Мастер ставит всё в папку <code>C:\AIStream</code>. Если на диске C: мало места, он предложит другой диск.</p>
+
+<h4>Шаг 3 подробно: как поставить VB-CABLE</h4>
+<p>Мастер спросит, как передавать голос в OBS. Выберите <kbd>1</kbd> — через VB-CABLE. Откроется сайт.</p>
+<ol class="steps">
+<li>На сайте vb-audio.com найдите <b>VB-CABLE Virtual Audio Device</b> и нажмите <span class="b">Download</span> со значком Windows. Программа бесплатная.</li>
+<li>Откройте «Загрузки» (<kbd>Win</kbd>+<kbd>E</kbd>). Найдите файл, название которого начинается с <b>VBCABLE_Driver_Pack</b>.</li>
+<li>Правой кнопкой на него → <span class="b">Извлечь все…</span> → <span class="b">Извлечь</span>.</li>
+<li>В открывшейся папке найдите <b>VBCABLE_Setup_x64</b>. Именно с <b>x64</b> на конце!</li>
+<li>Правой кнопкой на него → <span class="b">Запуск от имени администратора</span> → <span class="b">Да</span>.</li>
+<li>В маленьком окне нажмите <span class="b">Install Driver</span>.</li>
+<li>Если Windows спросит «Установить программное обеспечение для данного устройства?» — нажмите <span class="b">Установить</span>.</li>
+<li>Появится <b>Installation Complete and Successful</b>. Нажмите <span class="b">OK</span>.</li>
+<li>Вернитесь в чёрное окно мастера и нажмите <kbd>Enter</kbd>. Если мастер не видит кабель, согласитесь на перезагрузку: после неё он продолжит сам.</li>
+</ol>
+<div class="box warn"><b>Пропал звук в колонках?</b>
+<p>После установки кабеля Windows часто переключает на него весь звук. Нажмите на значок динамика справа внизу экрана, затем на стрелочку рядом с громкостью, и выберите свои колонки или наушники — <b>не</b> «CABLE Input».</p>
+<p>То же с микрофоном: Параметры → Система → Звук → Ввод → ваш микрофон, <b>не</b> «CABLE Output».</p></div>
+
+<h4>Шаг 6 подробно: какую модель ИИ-чата выбрать</h4>
+<div class="tw"><table>
+<tr><th>Ответ</th><th>Когда выбирать</th></tr>
+<tr><td><b>1 — во время стрима</b></td><td>Выбирайте это, если не уверены. 18 ГБ, работает и на стриме, и без него. В списке моделей будет называться <code>ai-stream</code>.</td></tr>
+<tr><td>2 — только без стрима</td><td>Умнее, 23 ГБ. Но вместе с лицом и голосом в память видеокарты не поместится. Будет называться <code>ai-max</code>.</td></tr>
+<tr><td>3 — обе</td><td>Если много места и быстрый интернет: 41 ГБ.</td></tr>
+</table></div>
+
+<h4>Шаг 7 подробно: микрофон и высота голоса</h4>
+<ol class="steps">
+<li>Подключите микрофон. Закройте Discord, Zoom, Telegram: они могут его занимать.</li>
+<li>Мастер покажет список микрофонов. Введите номер своего. Не знаете, какой? Обычно это название гарнитуры. Если в списке только один — это он.</li>
+<li>Нажмите <kbd>Enter</kbd> и говорите 4 секунды обычным голосом. Мастер покажет громкость полоской из решёток:
+<pre class="con">  Громкость: [<i>#####################</i>.........]  -18.2 дБ
+  [ <i>ОК</i> ] Микрофон вас слышит</pre></li>
+<li>Выберите высоту голоса:
+<ul><li>мужчина говорит за женщину: <b>12</b></li><li>женщина говорит за мужчину: <b>-12</b></li><li>голос того же пола: <b>0</b></li></ul>
+<p>Потом это легко поменять ползунком.</p></li>
+<li>Мастер скажет, что голосовой модели пока нет. Это нормально: её вы сделаете в <a href="#train">части 2</a>.</li>
+</ol>
+
+<h4>Шаг 8: что должно получиться</h4>
+<pre class="con">  Замена лица (Deep-Live-Cam)
+  [ <i>ОК</i> ] Окружение лица: torch 2.7.1+cu128 считает на NVIDIA GeForce RTX 5090
+  [ <i>ОК</i> ] onnxruntime 1.26.0 считает на видеокарте
+  [ <i>ОК</i> ] Модели лица на месте
+  [ <i>ОК</i> ] NSFW-фильтр включён
+  ...
+  <i>ВСЁ РАБОТАЕТ</i></pre>
+<p><b>Зелёное</b> — хорошо. <b>Жёлтое</b> «Голосовой модели ещё нет» — так и должно быть. <b>Красное</b> — под ним написано, что сделать.</p>
+
+<h3 id="desktop">1.4 Что появилось на рабочем столе</h3>
+<p>Два ярлыка прямо на столе (<b>ИИ-стрим - начать</b> и <b>ИИ-стрим - ИНСТРУКЦИЯ</b>) и папка <b>ИИ-стрим</b>:</p>
+<div class="tw"><table>
+<tr><th>Ярлык</th><th>Зачем</th></tr>
+<tr><td><b>1. Начать стрим</b></td><td>Главный. Открывает всё по порядку: голос → лицо → OBS. В первый раз проводит за руку.</td></tr>
+<tr><td>2. Замена лица</td><td>Только лицо, чтобы потренироваться.</td></tr>
+<tr><td>3. Голос</td><td>Только голос.</td></tr>
+<tr><td>4. ИИ-чат</td><td>Чат с искусственным интеллектом.</td></tr>
+<tr><td>5. Обучить голос</td><td>Сделать модель голоса персонажа. Нужно один раз.</td></tr>
+<tr><td>6. Настройки голоса</td><td>Сменить микрофон, высоту или голос.</td></tr>
+<tr><td>Проверка, всё ли работает</td><td>Если что-то сломалось, начните с неё.</td></tr>
+<tr><td>Собрать логи для помощи</td><td>Делает архив, который нужно прислать нам.</td></tr>
+<tr><td>Папка с фото лиц</td><td>Сюда кладёте фото персонажа.</td></tr>
+<tr><td>Папка для записей голоса</td><td>Сюда кладёте записи для обучения.</td></tr>
+<tr><td>Мастер установки</td><td>Починить или поменять что-нибудь.</td></tr>
+</table></div>
+<p>Скачанный ZIP и распакованную папку теперь можно удалить.</p>
+</section>
+
+<section id="face-photo">
+<h2>Часть 2. Готовим персонажа</h2>
+<h3>2.1 Лицо: какое фото взять</h3>
+<p>Нужна <b>одна</b> фотография лица. Положите её в «Папку с фото лиц».</p>
+<div class="tw"><table>
+<tr><th>Хорошо</th><th>Плохо</th></tr>
+<tr><td>Лицо крупно, смотрит прямо в камеру</td><td>Повёрнуто боком, смотрит вниз</td></tr>
+<tr><td>Видно всё лицо: лоб, брови, подбородок</td><td>Очки, чёлка на глазах, рука, маска</td></tr>
+<tr><td>Ровный свет</td><td>Половина лица в тени, цветные лампы</td></tr>
+<tr><td>Рот закрыт, спокойное лицо</td><td>Широкая улыбка, гримаса</td></tr>
+<tr><td>Один человек на фото</td><td>Несколько человек</td></tr>
+<tr><td>JPG или PNG, от 512×512 точек</td><td>Маленькое, размытое, скриншот из видео</td></tr>
+</table></div>
+<div class="box ok"><b>Где взять лицо, которого не существует</b>
+<p>Самый простой способ: в окне Deep-Live-Cam рядом с кнопкой «Выберите лицо» есть кнопка с круговыми стрелками. Нажмите её, и программа скачает случайное лицо несуществующего человека. Не понравилось — нажмите ещё раз.</p>
+<p>Такое лицо живёт только до закрытия программы. Чтобы персонаж был всегда один и тот же, откройте сайт thispersondoesnotexist.com, сохраните понравившееся фото (правой кнопкой → «Сохранить картинку как») и положите в «Папку с фото лиц».</p></div>
+<p>Совет: чем больше лицо на фото похоже на ваше формой головы и подбородка, тем естественнее результат. Меняется только лицо; волосы, уши, шея и руки останутся вашими.</p>
+
+<h3 id="record">2.2 Голос: записать</h3>
+<p>Чтобы программа научилась голосу персонажа, ей нужно его послушать: <b>10–30 минут чистой речи</b>. Качество важнее длины: 10 минут чистой записи лучше, чем час с шумом.</p>
+<div class="box bad"><b>Чей голос можно записать</b><p>Сгенерированный (например, программой озвучки, если её правила это разрешают) или голос человека, который дал <a href="#rules">письменное согласие</a>. Вырезать чей-то голос из роликов нельзя.</p></div>
+<ol class="steps">
+<li>Закройте окна и двери. Выключите вентилятор, музыку, телевизор, стиральную машину. Отключите звук телефона.</li>
+<li>Сядьте в 15–20 см от микрофона. Лучше в комнате с ковром, шторами и диваном: они убирают эхо.</li>
+<li>Нажмите <span class="b">Пуск</span>, введите <b>Звукозапись</b>, откройте эту программу.</li>
+<li>Внизу, в настройках, выберите формат <b>WAV</b>, если есть. Если нет — не страшно, подойдёт любой.</li>
+<li>Нажмите красную кнопку и читайте вслух любую книгу с диалогами.
+<ul><li>Говорите живо: спрашивайте, удивляйтесь, смейтесь, шепчите, радуйтесь.</li><li>Ошиблись? Помолчите секунду и прочитайте фразу заново.</li><li>Устали? Остановите запись, отдохните, сделайте следующую. Файлов может быть много.</li></ul></li>
+<li>Послушайте, что вышло. Должно быть слышно только голос: без гула, щелчков, эха и других людей.</li>
+<li>В «Звукозаписи» нажмите <b>…</b> рядом с записью → <span class="b">Показать в проводнике</span>.</li>
+<li>Выделите файл, нажмите <kbd>Ctrl</kbd>+<kbd>C</kbd>. Откройте на рабочем столе ИИ-стрим → <b>Папка для записей голоса</b> и нажмите <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+</ol>
+<p>Подходят файлы WAV, MP3, M4A, FLAC. <b>Ничего другого в эту папку не кладите</b>: обучение читает всё подряд.</p>
+
+<h3 id="train">2.3 Обучение голоса</h3>
+<p>Делается один раз. Вы заполняете страницу за 3 минуты, а потом компьютер учится сам, примерно 30–90 минут.</p>
+<ol class="steps">
+<li>Закройте OBS, игры и остальные программы: обучению нужна вся видеокарта.</li>
+<li>Рабочий стол → ИИ-стрим → <b>5. Обучить голос</b>. Откроется чёрное окно. Оно найдёт ваши записи и само скопирует нужный адрес папки.</li>
+<li>Прочитайте и нажмите <kbd>Enter</kbd>. Через 20–60 секунд в браузере откроется страница. Если не открылась, впишите в браузере <code>http://127.0.0.1:7865</code></li>
+</ol>
+<figure><img src="@@IMG:train1.png@@" alt="Страница обучения, верхняя часть"><figcaption>Верхняя часть страницы. Номера на картинке соответствуют таблице ниже.</figcaption></figure>
+<div class="tw"><table>
+<tr><th></th><th>Где</th><th>Что сделать</th></tr>
+<tr><td><span class="num">1</span></td><td>Вкладка «Обучение модели»</td><td>Нажать.</td></tr>
+<tr><td><span class="num">2</span></td><td>Название модели</td><td>Стереть <code>mi-test</code> и вписать имя персонажа <b>английскими буквами, без пробелов</b>. Например: <code>Alisa</code></td></tr>
+<tr><td><span class="num">3</span></td><td>Частота дискретизации</td><td><b>40k</b> (уже стоит)</td></tr>
+<tr><td><span class="num">4</span></td><td>Поддержка изменения высоты</td><td><b>true</b> (уже стоит)</td></tr>
+<tr><td><span class="num">5</span></td><td>Версия архитектуры</td><td><b>v2</b> (уже стоит)</td></tr>
+<tr><td><span class="num">6</span></td><td>Путь к папке с аудиозаписями</td><td>Щёлкнуть в поле, нажать <kbd>Ctrl</kbd>+<kbd>A</kbd>, потом <kbd>Ctrl</kbd>+<kbd>V</kbd>. Должно появиться <code>C:\AIStream\voice-dataset</code></td></tr>
+</table></div>
+<figure><img src="@@IMG:train2.png@@" alt="Страница обучения, нижняя часть"><figcaption>Прокрутите страницу вниз. На вашем компьютере в «Шаге 2Б» будут ещё поля с названием видеокарты: их не трогайте.</figcaption></figure>
+<div class="tw"><table>
+<tr><th></th><th>Где</th><th>Что сделать</th></tr>
+<tr><td><span class="num">7</span></td><td>Алгоритм высоты тона</td><td><b>rmvpe</b> (уже стоит)</td></tr>
+<tr><td><span class="num">8</span></td><td>Частота сохранения</td><td>Вписать <b>25</b></td></tr>
+<tr><td><span class="num">9</span></td><td>Полное количество эпох</td><td>Вписать <b>200</b>. Эпоха — это один «прогон» по вашим записям. 200 хватает почти всегда.</td></tr>
+<tr><td><span class="num">10</span></td><td>Размер пачки для GPU</td><td><b>16</b>. Если обучение упадёт с нехваткой памяти, поставьте 8.</td></tr>
+<tr><td><span class="num">11</span></td><td>Сохранять только последний файл</td><td><b>Да</b>, чтобы не забить диск</td></tr>
+<tr><td><span class="num">12</span></td><td><b>Обучение в одно нажатие</b></td><td>Нажать. Две соседние кнопки не нужны: эта делает всё сама.</td></tr>
+<tr><td><span class="num">13</span></td><td>Статистика</td><td>Здесь видно, что происходит. В конце появится <b>«Все процессы завершены!»</b></td></tr>
+</table></div>
+<ol class="steps">
+<li>Ждите. В чёрном окне бегут строки с номером эпохи: так видно, сколько осталось до 200. Ни окно, ни вкладку браузера не закрывайте. Компьютер спать не уйдёт.</li>
+<li>Появилось «Все процессы завершены!»? Закройте вкладку и чёрное окно.</li>
+<li>Запустите ярлык <b>3. Голос</b>: новый голос найдётся и выберется сам.</li>
+</ol>
+<details><summary>Обучение прервалось. Начинать сначала?</summary><div><p>Нет. Запустите «Обучить голос», заполните страницу <b>точно так же</b> (главное — то же название модели) и нажмите «Обучение в одно нажатие». Продолжится с последнего сохранения: они делаются каждые 25 эпох.</p></div></details>
+<details><summary>Голос получился роботом, картавит или шипит</summary><div><ul><li>Чаще всего виновата запись: шум, эхо, музыка. Перезапишите чище и обучите под новым именем, например <code>Alisa2</code>.</li><li>Мало записи: сделайте хотя бы 10 минут.</li><li>Неправильная высота: подвигайте ползунок «Настройка высоты звука» в окне голоса. Это помогает чаще, чем кажется.</li></ul></div></details>
+<details><summary>У меня уже есть готовая модель голоса</summary><div><p>Если у вас есть права на этот голос: файл <code>.pth</code> положите в <code>C:\AIStream\app\RVC\assets\weights</code>, файл <code>.index</code> — в <code>C:\AIStream\app\RVC\assets\indices</code>. Имена файлов должны быть английскими буквами и начинаться одинаково, например <code>Alisa.pth</code> и <code>Alisa.index</code>. Потом запустите «3. Голос».</p></div></details>
+</section>
+
+<section id="first">
+<h2>Часть 3. Первый запуск</h2>
+<p>Запустите <b>ИИ-стрим - начать</b> на рабочем столе. На вопрос «Запускаете впервые?» ответьте <kbd>1</kbd>. Окно поведёт вас по тем же шагам, что описаны ниже.</p>
+<div class="box warn"><b>3.1 Почему первый запуск такой долгий</b>
+<p>Когда вы в первый раз нажмёте «В реальном времени», окно может побелеть, написать <b>«Не отвечает»</b> и простоять так <b>до 10 минут</b>. Это не поломка. Видеокарта RTX 5090 очень новая, и программе нужно один раз подготовить («скомпилировать») для неё все вычисления.</p>
+<p>Результат сохраняется, и дальше запуск занимает секунды. <b>Не закрывайте окно и ничего не нажимайте</b>, просто подождите. После обновления драйвера видеокарты это повторится ещё раз.</p></div>
+
+<h3 id="face">3.2 Включаем лицо</h3>
+<figure><img src="@@IMG:dlc.png@@" alt="Окно Deep-Live-Cam с номерами" style="max-width:520px"><figcaption>Окно Deep-Live-Cam. Красные номера на картинке — это номера шагов ниже. Часть надписей в программе осталась на английском.</figcaption></figure>
+<ol class="steps">
+<li>Нажмите <span class="b">Выберите лицо</span> и откройте фото персонажа из папки <code>C:\AIStream\faces</code>. Фото появится в квадрате.
+<p>Или нажмите кнопку <span class="num">1а</span> — программа возьмёт из интернета лицо несуществующего человека.</p></li>
+<li>Проверьте, что <b>«Показать FPS»</b> выключено (переключатель серый). Иначе зелёные цифры увидят зрители.</li>
+<li>Выберите свою камеру в списке.</li>
+<li>Нажмите <span class="b">В реальном времени</span>. Ждите. В первый раз — до 10 минут.</li>
+<li>Откроется окно <b>Live Preview</b>. В нём вы, но с новым лицом. Покрутите головой, поговорите, улыбнитесь.</li>
+</ol>
+<div class="box bad"><b>Окно Live Preview нельзя сворачивать и закрывать</b><p>Зрители видят именно его. Другими окнами накрывать можно, сворачивать кнопкой «—» нельзя: картинка у зрителей замрёт.</p></div>
+<p><b>Что здесь не нужно трогать:</b> правый квадрат «Target», кнопки «Выберите целевое изображение», «Старт» и «Предпросмотр». Они для готовых видео, а не для эфира.</p>
+<h4>Все настройки этого окна</h4>
+<div class="tw"><table>
+<tr><th>Настройка</th><th>Что делает</th><th>Что поставить</th></tr>
+<tr><td>Face Enhancer</td><td>Делает лицо чётче</td><td><b>None</b> для начала. Лицо мыльное — <b>GPEN-256</b>. Ещё чётче, но тяжелее — GPEN-512 или GFPGAN.</td></tr>
+<tr><td>Transparency</td><td>Сколько нового лица</td><td>До упора <b>вправо</b>. Левее — проступает ваше лицо.</td></tr>
+<tr><td>Sharpness</td><td>Резкость</td><td><b>0</b>. Можно 1–2, если картинка мягкая.</td></tr>
+<tr><td>Маска рта</td><td>Показывает ваш настоящий рот</td><td><b>0</b>. Если губы плохо двигаются — 30–50. Программа сбрасывает её при каждом запуске, ставьте заново.</td></tr>
+<tr><td>Resolution</td><td>Чёткость камеры</td><td><b>640 x 480</b>, потом попробуйте 1280 x 720. Подёргивается — верните. Действует после нового нажатия «В реальном времени».</td></tr>
+<tr><td>Det size</td><td>Точность поиска лица</td><td><b>640 x 640</b>. Если тормозит — 320 x 320.</td></tr>
+<tr><td>Несколько лиц</td><td>Меняет лица всем в кадре</td><td><b>Выключено</b></td></tr>
+<tr><td>Сопоставить лица</td><td>Разные лица разным людям</td><td><b>Выключено</b></td></tr>
+<tr><td>Poisson Blend</td><td>Мягкие края лица</td><td>Включите, если видна граница между лицом и шеей</td></tr>
+<tr><td>Исправить синеву камеры</td><td>Чинит синие лица</td><td>Включите, если лицо синее</td></tr>
+<tr><td>Показать FPS</td><td>Счётчик кадров</td><td><b>Выключено</b> в эфире. Включайте для проверки: 25 и больше — хорошо.</td></tr>
+</table></div>
+
+<h3 id="voice">3.3 Включаем голос</h3>
+<figure><img src="@@IMG:rvc.png@@" alt="Окно RVC - GUI с номерами"><figcaption>Окно «RVC - GUI». Мастер уже всё заполнил, вам осталось проверить. Цифры на картинке — номера шагов ниже, буквы — ползунки, которые понадобятся чаще всего.</figcaption></figure>
+<ol class="steps">
+<li>В двух полях должны быть файлы вашего голоса: <code>.pth</code> и <code>.index</code>. Пусто? Закройте окно и запустите «3. Голос» ещё раз или выберите файлы кнопками.</li>
+<li><b>Входное устройство</b> — ваш микрофон.</li>
+<li><b>Выходное устройство</b> — <b>CABLE Input</b>.</li>
+<li>Точка стоит на <b>«Преобразование выхода»</b>. Если стоит на «Мониторинг входа», пойдёт ваш обычный голос.</li>
+<li>Нажмите <span class="b">Начать конвертацию аудио</span>. Подождите 5–20 секунд.</li>
+<li>Говорите и смотрите на <b>«Время переработки»</b>. Число меняется — значит, работает. Оно должно быть меньше 150.</li>
+</ol>
+<div class="box"><b>Вы себя не слышите — так и должно быть</b><p>Голос уходит по виртуальному кабелю в OBS. Послушать себя можно будет там, на следующем шаге.</p></div>
+<h4>Подстраиваем голос</h4>
+<p>Эти ползунки можно двигать прямо во время разговора. Меняйте по одному и слушайте.</p>
+<div class="tw"><table>
+<tr><th></th><th>Ползунок</th><th>Что делает</th><th>С чего начать</th></tr>
+<tr><td><span class="num">А</span></td><td>Настройка высоты звука</td><td>Выше или ниже голос. <b>Самый важный ползунок.</b></td><td>Мужчина → женщина: 12. Слишком пискляво — 10, 8. Слишком низко — 14.</td></tr>
+<tr><td><span class="num">Б</span></td><td>Порог ответа</td><td>Отсекает тихие звуки: шум, клавиатуру, дыхание</td><td>-45. Слышен шум — -40. Съедает начало слов — -55.</td></tr>
+<tr><td></td><td>Гендерный коэффициент</td><td>Толщина голоса без изменения высоты</td><td>0. Можно чуть-чуть, ±0,2.</td></tr>
+<tr><td></td><td>Темп индекса</td><td>Насколько похоже на персонажа</td><td>0,3. Больше — похожее, но могут появиться «бульки».</td></tr>
+<tr><td></td><td>Коэффициент громкости</td><td>0 — громкость как у вас, 1 — ровная</td><td>0,5</td></tr>
+</table></div>
+<p>А эти действуют только после нового нажатия «Начать конвертацию аудио»:</p>
+<div class="tw"><table>
+<tr><th></th><th>Ползунок</th><th>Что делает</th><th>С чего начать</th></tr>
+<tr><td><span class="num">В</span></td><td>Длина сэмпла</td><td>Меньше — меньше задержка, но может трещать</td><td>0,15. Трещит или рвётся — 0,25.</td></tr>
+<tr><td></td><td>Длина затухания</td><td>Склейка кусочков звука</td><td>0,05. Слышны щелчки — 0,08.</td></tr>
+<tr><td></td><td>Доп. время переработки</td><td>Сколько прошлой речи учитывать</td><td>2,0</td></tr>
+<tr><td></td><td>Уменьшение входного шума</td><td>Чистит микрофон</td><td>Выключено. Включите, если в комнате шумно.</td></tr>
+</table></div>
+<p>Программа запоминает настройки, когда вы нажимаете «Начать конвертацию аудио».</p>
+
+<h3 id="obs">3.4 Настраиваем OBS</h3>
+<p>Делается <b>один раз</b>: OBS всё запомнит. Если при первом запуске она предложит «Мастер автоматической настройки», нажмите <span class="b">Отмена</span>. Перед началом должны быть открыты окна <b>Live Preview</b> и <b>RVC - GUI</b>.</p>
+<div class="obs" aria-hidden="true">
+<div class="view"><b>ИИ-персонаж</b>Здесь картинка, которую видят зрители</div>
+<div class="p"><strong>Сцены</strong>Сцена</div>
+<div class="p hl"><strong>Источники</strong>Плашка<br>Лицо<br><span class="btn" style="display:inline-block">+</span></div>
+<div class="p"><strong>Микшер звука</strong>Микрофон/дополнительный звук<div class="bar"></div></div>
+<div class="p"><strong>Управление</strong><span class="btn">Начать трансляцию</span><span class="btn">Начать запись</span><span class="btn hl">Настройки</span></div>
+</div>
+<p style="color:var(--dim);font-size:15px">Так примерно выглядит низ окна OBS. Красным обведено то, что вам понадобится.</p>
+
+<h4>А. Картинка</h4>
+<ol class="steps">
+<li>Внизу, в панели <b>Источники</b>, нажмите <span class="b">+</span>.</li>
+<li>Выберите <span class="b">Захват окна</span>, затем <span class="b">Создать новый</span>. В имя впишите: <b>Лицо</b>.</li>
+<li>В строке <b>Окно</b> выберите <code>[python.exe]: Live Preview</code>. Нет такой? Вернитесь к <a href="#face">шагу 3.2</a>: окно должно быть открыто.</li>
+<li>В строке <b>Способ захвата</b> выберите <b>Современный (WGC)</b>.</li>
+<li>В строке <b>Приоритет подбора окна</b> выберите <b>Заголовок окна должен совпадать</b>.
+<p>Важно: и лицо, и голос — это программы python.exe. Без этой настройки OBS может схватить не то окно.</p></li>
+<li>Снимите галочку <b>Захватывать курсор</b>. Нажмите <span class="b">OK</span>.</li>
+<li>Картинка маленькая? Правой кнопкой на неё → <span class="b">Преобразовать</span> → <span class="b">Подогнать по размеру экрана</span>.</li>
+</ol>
+
+<h4>Б. Плашка «ИИ-персонаж»</h4>
+<ol class="steps">
+<li>Источники → <span class="b">+</span> → <span class="b">Текст (GDI+)</span> → <span class="b">Создать новый</span>. Имя: <b>Плашка</b>.</li>
+<li>В поле <b>Текст</b> впишите: <code>ИИ-персонаж</code></li>
+<li>Чтобы надпись читалась на любом фоне: выберите тёмный <b>Цвет фона</b>, а <b>Прозрачность фона</b> поставьте 70. Нажмите <span class="b">OK</span>.</li>
+<li>Перетащите плашку мышкой в угол. Она должна быть крупной и заметной.</li>
+<li>В списке «Источники» строка <b>Плашка</b> должна стоять <b>выше</b> строки <b>Лицо</b>. Если нет, перетащите её мышкой вверх.</li>
+</ol>
+
+<h4>В. Звук</h4>
+<p>Если на установке вы выбрали вариант без кабеля, переходите к разделу <a href="#nocable">«Звук без VB-CABLE»</a>.</p>
+<ol class="steps">
+<li>Справа внизу нажмите <span class="b">Настройки</span>, слева выберите <span class="b">Аудио</span>.</li>
+<li>В строке <b>Микрофон/дополнительный звук</b> выберите <b>CABLE Output (VB-Audio Virtual Cable)</b>.</li>
+<li>Во всех строках <b>Микрофон/дополнительный звук 2, 3, 4</b> — <b>Отключено</b>. Нажмите <span class="b">OK</span>.</li>
+<li>Скажите что-нибудь. В <b>Микшере звука</b> полоска «Микрофон/дополнительный звук» должна прыгать.</li>
+<li><b>Послушайте себя.</b> Наденьте наушники. В Микшере звука откройте <span class="b">Расширенные свойства звука</span> (через три точки или правой кнопкой). В столбце <b>Мониторинг аудио</b> напротив микрофона выберите <b>Прослушивание включено</b>. Говорите и слушайте. Потом верните <b>Отключить мониторинг</b>: слышать себя с задержкой мешает говорить.</li>
+</ol>
+<div class="box bad"><b>Не добавляйте в OBS свой настоящий микрофон</b><p>Иначе зрители услышат сразу два голоса: ваш и персонажа.</p></div>
+
+<h4 id="nocable">Звук без VB-CABLE</h4>
+<p>Только для тех, кто на установке выбрал «Без VB-CABLE». Голос персонажа звучит у вас в наушниках, а OBS забирает его прямо из программы.</p>
+<ol class="steps">
+<li>Настройки → Аудио: во всех строках «Микрофон/дополнительный звук» поставьте <b>Отключено</b>. <span class="b">OK</span>.</li>
+<li>Источники → <span class="b">+</span> → <span class="b">Захват звука приложения (БЕТА)</span> → <span class="b">Создать новый</span>. Имя: <b>Голос</b>.</li>
+<li>В строке <b>Окно</b> выберите <code>[python.exe]: RVC - GUI</code></li>
+<li>В строке <b>Приоритет соответствия окон</b> — <b>Заголовок окна должен совпадать</b>. <span class="b">OK</span>.</li>
+<li>Чтобы голос не звучал дважды: Настройки → Аудио → <b>Звук рабочего стола</b> → <b>Отключено</b>. Учтите: музыку и игры зрители тогда тоже не услышат.</li>
+</ol>
+
+<h4>Г. Куда вести трансляцию</h4>
+<ol class="steps">
+<li>Настройки → <span class="b">Трансляция</span>. В строке <b>Служба</b> выберите площадку: Twitch, YouTube, VK и так далее.</li>
+<li>Нажмите <span class="b">Привязать учётную запись</span> и войдите. Или вставьте <b>Ключ трансляции</b> из личного кабинета площадки.</li>
+<li>Почитайте правила площадки: многие требуют отмечать эфиры с ИИ-персонажами.</li>
+</ol>
+<div class="box warn"><b>Ключ трансляции — как пароль</b><p>Никому его не показывайте, в том числе нам. Кто знает ключ, может вести эфир от вашего имени.</p></div>
+
+<h3 id="sync">3.5 Чтобы губы и голос совпадали</h3>
+<p>Голос обрабатывается дольше, чем картинка, поэтому сначала он обычно <b>отстаёт</b> от губ. Исправим это хлопком.</p>
+<ol class="steps">
+<li>Включите лицо и голос. В OBS нажмите <span class="b">Начать запись</span> (не трансляцию!).</li>
+<li>Громко хлопните в ладоши перед камерой <b>3 раза</b>, с паузами. Нажмите <span class="b">Остановить запись</span>.
+<p>Если хлопок не слышно, вместо него резко скажите «Па! Па! Па!»: программа голоса может глушить хлопки.</p></li>
+<li>Меню <b>Файл</b> → <span class="b">Показать записи</span>. Откройте последнее видео.</li>
+<li><b>Звук позже картинки</b> (почти всегда так) — задержим картинку:
+<ul><li>правой кнопкой на источник <b>Лицо</b> → <span class="b">Фильтры</span>;</li><li>слева внизу <span class="b">+</span> → <span class="b">Задержка отображения</span> → OK;</li><li><b>Задержка</b>: <b>200</b> мс. Закройте окно.</li></ul>
+<p>Точнее: посмотрите в окне голоса число «Задержка алгоритма (мс)», отнимите 80. Это хорошая отправная точка.</p></li>
+<li><b>Звук раньше картинки</b> (редко) — задержим звук: Микшер звука → <span class="b">Расширенные свойства звука</span> → столбец <b>Сдвиг синхронизации</b> → от <b>50</b> до <b>150</b> мс.</li>
+<li>Запишите ещё раз. Подправляйте по 50 мс, пока не совпадёт. Больше 500 мс фильтр не умеет: тогда уменьшите «Длину сэмпла» в окне голоса.</li>
+</ol>
+</section>
+
+<section id="daily">
+<h2>Часть 4. Каждый день</h2>
+<h3>4.1 Шпаргалка на каждый стрим</h3>
+<ol class="steps plain">
+<li>Рабочий стол → <b>ИИ-стрим - начать</b>. «Запускаете впервые?» → <kbd>2</kbd> (Нет).</li>
+<li>В окне <b>RVC - GUI</b> нажмите <span class="b">Начать конвертацию аудио</span>. Вернитесь в чёрное окно, <kbd>Enter</kbd>.</li>
+<li>В окне <b>Deep-Live-Cam</b>: <span class="b">Выберите лицо</span> → камера → <span class="b">В реальном времени</span>. Появилось Live Preview? <kbd>Enter</kbd>.</li>
+<li>В <b>OBS</b> проверьте: лицо есть, плашка есть, полоска звука прыгает.</li>
+<li>Нажмите <span class="b">Начать трансляцию</span>.</li>
+</ol>
+<h4>Как закончить</h4>
+<ol class="steps plain">
+<li>В OBS: <span class="b">Остановить трансляцию</span>. Убедитесь на сайте площадки, что эфир закончился.</li>
+<li>В окне голоса: <span class="b">Закончить конвертацию аудио</span>.</li>
+<li>Закройте окна программ, потом чёрные окна.</li>
+</ol>
+
+<h3 id="llm">4.2 ИИ-чат</h3>
+<ol class="steps plain">
+<li>Рабочий стол → ИИ-стрим → <b>4. ИИ-чат</b>. Выберите <kbd>1</kbd>.</li>
+<li>Откроется окно Ollama. Под полем для сообщения есть список моделей: выберите <b>ai-stream</b>.
+<p>Нет такой? Ищите модель, в названии которой есть <code>Qwen3.8-27B-Uncensored</code>.</p></li>
+<li>Напишите сообщение и нажмите <kbd>Enter</kbd>. Первый ответ придёт через 10–60 секунд: модель загружается в видеокарту. Следующие — быстро.</li>
+</ol>
+<div class="box"><b>Чат отвечает от имени персонажа</b><p>Начните разговор с описания, например: «Ты — Алиса, весёлая ведущая стрима о видеоиграх. Отвечай коротко, одним-двумя предложениями, с юмором, на русском». Дальше спрашивайте что угодно.</p></div>
+<div class="box warn"><b>Чат ошибается</b><p>Он может уверенно говорить неправду, а эта модель почти не отказывает в ответах. Прежде чем читать её ответ в эфире, прочитайте его сами.</p></div>
+<div class="tw"><table>
+<tr><th>Модель</th><th>Занимает видеопамяти</th><th>Во время стрима</th></tr>
+<tr><td>ai-stream</td><td>около 20 ГБ</td><td>Можно</td></tr>
+<tr><td>ai-max</td><td>около 26 ГБ</td><td><b>Нельзя:</b> лицо и голос начнут тормозить</td></tr>
+</table></div>
+<p>Через 5 минут без вопросов модель сама освобождает память.</p>
+
+<h3 id="quality">4.3 Сделать лучше</h3>
+<div class="tw"><table>
+<tr><th>Хочу</th><th>Что сделать (сначала первое)</th></tr>
+<tr><td>Лицо естественнее</td><td>Больше света спереди. Другое фото: лицо прямо, без улыбки. Face Enhancer → GPEN-256. Poisson Blend.</td></tr>
+<tr><td>Чтобы лицо не слетало</td><td>Не закрывайте его руками и волосами, не поворачивайтесь больше чем на 45°, сядьте ближе к камере.</td></tr>
+<tr><td>Плавнее</td><td>Resolution 640 x 480. Face Enhancer → None. Закройте браузер и игры. Выгрузите ИИ-чат.</td></tr>
+<tr><td>Чётче картинка</td><td>Resolution 1280 x 720, камеру — в порт USB 3 (синий) сзади компьютера.</td></tr>
+<tr><td>Голос похожее на персонажа</td><td>Высота звука. Темп индекса 0,4–0,5. Новое обучение на более чистой записи.</td></tr>
+<tr><td>Меньше задержка голоса</td><td>Длина сэмпла 0,10. Если трещит — верните 0,15.</td></tr>
+<tr><td>Ещё меньше задержка</td><td>Нужна звуковая система WASAPI. <kbd>Win</kbd>+<kbd>R</kbd> → <code>mmsys.cpl</code> → <kbd>Enter</kbd>. На вкладке «Запись» дважды щёлкните свой микрофон → «Дополнительно» → 48000 Гц. То же на вкладке «Воспроизведение» для CABLE Input. Потом «6. Настройки голоса» → Микрофон: мастер сам выберет WASAPI, если получится.</td></tr>
+</table></div>
+</section>
+
+<section id="symptoms">
+<h2>Если что-то не работает</h2>
+<ol class="steps plain">
+<li>Перезагрузите компьютер. Правда помогает.</li>
+<li>Запустите <b>Проверка, всё ли работает</b>. Под каждой красной строкой написано, что делать.</li>
+<li>Найдите свою проблему ниже: введите слово, например «камера», «звук» или код ошибки «4-5».</li>
+<li>Не помогло? <a href="#logs">Пришлите нам логи</a>.</li>
+</ol>
+<input class="find" id="find" type="search" placeholder="Что случилось? Например: камера, тормозит, эхо, 4-5" aria-label="Поиск по проблемам">
+<div id="problems">
+<h3>Установка</h3>
+<details><summary>Дважды щёлкаю 1_Install, окно мигает и закрывается</summary><div><p>Скорее всего, вы запускаете его изнутри ZIP. Вернитесь к <a href="#zip">шагу 1.1</a> и распакуйте архив.</p></div></details>
+<details><summary>«Система Windows защитила ваш компьютер»</summary><div><p>Нажмите «Подробнее» → «Выполнить в любом случае». Windows пишет так про любую программу, которую мало кто скачивал.</p></div></details>
+<details><summary>Окно мастера долго молчит, завис?</summary><div><p>На шагах 4 и 5 окно может молчать 5–10 минут: распаковываются файлы по несколько гигабайт. Если прошло больше 30 минут и диск не мигает, закройте окно и запустите 1_Install снова: он продолжит.</p></div></details>
+<details><summary>Загрузка очень медленная или обрывается</summary><div><ul><li>Подключите интернет кабелем.</li><li>Выключите VPN, а если он выключен — включите.</li><li>Мастер сам пробует несколько раз. Если сдался, выберите «Попробовать ещё раз»: скачанное сохранилось.</li></ul></div></details>
+<details><summary>После установки пропал звук во всём компьютере</summary><div><p>Windows переключилась на виртуальный кабель. Значок динамика справа внизу → стрелочка рядом с громкостью → выберите свои колонки или наушники.</p></div></details>
+<h3>Лицо</h3>
+<details><summary>Нажал «В реальном времени», и окно «Не отвечает»</summary><div><p>В первый раз это нормально, до 10 минут. <a href="#first">Почему так</a>. Если больше 20 минут — закройте чёрное окно и запустите ещё раз: обычно со второго раза быстро.</p></div></details>
+<details><summary>Камера не найдена («No cameras found»), чёрная картинка</summary><div><ul><li>Закройте всё, что может занимать камеру: Zoom, Discord, Skype, браузер. В OBS не должно быть источника с вашей камерой!</li><li>Переткните камеру в другой порт и перезапустите программу: список камер читается при запуске.</li><li>Параметры → Конфиденциальность и защита → Камера: включите «Доступ к камере» и «Разрешить классическим приложениям доступ к камере».</li><li>Проверьте шторку на самой камере.</li></ul></div></details>
+<details><summary>Окно Live Preview открылось, но лицо моё</summary><div><ul><li>Выбрано ли фото? Оно должно быть видно в левом квадрате.</li><li>Ползунок Transparency до упора вправо.</li><li>Попробуйте другое фото: на этом программа могла не найти лицо.</li><li>Включите свет и сядьте ближе.</li></ul></div></details>
+<details><summary>Лицо мигает, слетает, дёргается</summary><div><p>Программа теряет лицо. Больше света спереди, ближе к камере, не закрывайте лицо руками и волосами. Det size — 640 x 640.</p></div></details>
+<details><summary>Лицо тормозит, слайд-шоу</summary><div><ul><li>Face Enhancer → None, Resolution → 640 x 480.</li><li>Запустите «Проверка»: если написано «считает на процессоре», значит, видеокарта не используется.</li><li>Выгрузите ИИ-чат: запустите «ИИ-стрим - начать», он сделает это сам, или подождите 5 минут.</li><li>Закройте игры и браузер с видео.</li></ul></div></details>
+<details><summary>Лицо синее или зелёное</summary><div><p>Включите переключатель «Исправить синеву камеры».</p></div></details>
+<details><summary>Видна граница между лицом и шеей, разный цвет кожи</summary><div><p>Включите Poisson Blend. Возьмите фото с похожим цветом кожи и светом. Помогает одежда с высоким воротом.</p></div></details>
+<h3>Голос</h3>
+<details><summary>Нажимаю «Начать конвертацию аудио», просит выбрать файл pth или индекса</summary><div><p>Не выбран голос. Если ещё не обучали — <a href="#train">обучите</a>. Если обучали — закройте окно и запустите «3. Голос» заново.</p><p>Файла .index нет? Впишите в это поле любое слово английскими буквами, а «Темп индекса» поставьте 0.</p></div></details>
+<details><summary>«Путь к файлу pth» или «Путь к файлу индекса» в окошке с ошибкой</summary><div><p>В имени файла или папки есть русские буквы, а программа их не понимает. Запустите «6. Настройки голоса» → «Голос персонажа»: мастер сам переименует файл.</p></div></details>
+<details><summary>Голос не меняется, слышно мой обычный</summary><div><ul><li>Внизу окна голоса точка должна стоять на «Преобразование выхода».</li><li>В OBS должен быть выбран <b>CABLE Output</b>, а не ваш микрофон.</li></ul></div></details>
+<details><summary>Зрители слышат два голоса сразу</summary><div><p>В OBS добавлен ваш настоящий микрофон. Настройки → Аудио: оставьте только CABLE Output, остальные строки — «Отключено». И проверьте, нет ли микрофона в «Источниках».</p></div></details>
+<details><summary>В OBS вообще нет голоса, полоска не прыгает</summary><div><ol><li>В окне голоса нажато «Начать конвертацию аудио»? «Время переработки» меняется?</li><li>Там же: «Выходное устройство» — CABLE Input?</li><li>В OBS: Настройки → Аудио → CABLE <b>Output</b>?</li><li>В Микшере звука не перечёркнут ли динамик?</li><li>Микрофон сменился? Запустите «6. Настройки голоса» → Микрофон.</li></ol></div></details>
+<details><summary>Голос трещит, рвётся, заикается</summary><div><ul><li>«Длина сэмпла» → 0,25, и снова «Начать конвертацию аудио».</li><li>«Длина затухания» → 0,08.</li><li>Выгрузите ИИ-чат и закройте игры.</li></ul></div></details>
+<details><summary>Эхо, свист, голос повторяется</summary><div><p>Наденьте наушники. В OBS выключите мониторинг: Расширенные свойства звука → Отключить мониторинг. Параметры Windows → Звук: устройство вывода не должно быть «CABLE Input».</p></div></details>
+<details><summary>Съедает начало и конец слов</summary><div><p>«Порог ответа» сдвиньте влево: -50, -55, -60.</p></div></details>
+<details><summary>Ошибка со словами «Invalid sample rate», «Unanticipated host error», «PaErrorCode»</summary><div><p>Микрофон занят или сменился. Закройте Discord, Zoom, браузер. Запустите «6. Настройки голоса» → Микрофон: мастер подберёт настройки заново.</p></div></details>
+<details><summary>Обучение: «CUDA out of memory» (не хватает видеопамяти)</summary><div><p>Закройте OBS, игры, замену лица. «Размер пачки для GPU» поставьте 8 и запустите снова.</p></div></details>
+<details><summary>Обучение заканчивается сразу, модели нет</summary><div><ul><li>Проверьте путь к папке с записями и что в ней есть аудиофайлы.</li><li>Название модели — английскими буквами, без пробелов.</li><li>Уберите из папки всё, кроме аудио.</li></ul></div></details>
+<h3>OBS и чат</h3>
+<details><summary>В OBS чёрный экран вместо лица</summary><div><ul><li>Окно Live Preview открыто и не свёрнуто?</li><li>Дважды щёлкните источник «Лицо» и выберите окно <code>Live Preview</code> заново.</li><li>Способ захвата — «Современный (WGC)».</li></ul></div></details>
+<details><summary>В OBS видно не то окно (голубое, с ползунками)</summary><div><p>OBS схватила окно голоса. Дважды щёлкните «Лицо», выберите <code>[python.exe]: Live Preview</code> и «Приоритет подбора окна» → «Заголовок окна должен совпадать».</p></div></details>
+<details><summary>Губы не совпадают с голосом</summary><div><p>Раздел <a href="#sync">3.5</a>.</p></div></details>
+<details><summary>ИИ-чат отвечает очень медленно</summary><div><p>Модель не поместилась в видеопамять. Во время стрима выбирайте ai-stream, а не ai-max. Закройте игры.</p></div></details>
+<details><summary>Не вижу окно Ollama</summary><div><p>Нажмите на стрелочку «^» рядом с часами, найдите значок с ламой, щёлкните по нему и выберите Open Ollama.</p></div></details>
+
+<h3 id="codes">Коды ошибок</h3>
+<p>Мастер показывает код большими красными буквами, например «ОШИБКА 4-5». Первая цифра — номер шага.</p>
+<details id="err-0-1"><summary>Ошибка 0-1. Архив не распакован</summary><div><p>Вы запустили файл изнутри ZIP. Правой кнопкой на ZIP → «Извлечь все…» → «Извлечь», и запускайте из новой папки.</p></div></details>
+<details id="err-0-2"><summary>Ошибка 0-2. Нет прав администратора</summary><div><p>Вы нажали «Нет», когда Windows спрашивала разрешение. Запустите 1_Install ещё раз и нажмите «Да». Если просит пароль — нужен пароль администратора компьютера.</p></div></details>
+<details id="err-0-3"><summary>Ошибка 0-3. Пароль от другой учётной записи</summary><div><p>Вы вошли в Windows под своим именем, а пароль ввели чужой. Тогда всё установится в чужой профиль и у вас работать не будет. Попросите владельца компьютера сделать вашу учётную запись администратором: Параметры → Учётные записи → Другие пользователи → ваше имя → Изменить тип учётной записи → Администратор.</p></div></details>
+<details id="err-0-4"><summary>Ошибка 0-4. Нет 100 ГБ ни на одном диске</summary><div><ul><li>Очистите Корзину.</li><li>Параметры → Система → Память → Временные файлы → удалите.</li><li>Удалите большие игры: Параметры → Приложения → Установленные приложения, сортировка по размеру.</li></ul></div></details>
+<details id="err-0-5"><summary>Ошибка 0-5. Не удалось скопировать набор</summary><div><p>Закройте все окна программ набора и Проводника, отключите на время сторонний антивирус и попробуйте снова.</p></div></details>
+<details id="err-0-9"><summary>Ошибка 0-9. Неожиданная ошибка</summary><div><p>Попробуйте ещё раз, потом перезагрузите компьютер и снова попробуйте. Не помогло — пришлите логи.</p></div></details>
+<details id="err-x-0"><summary>Ошибки 1-0, 2-0, 3-0, 4-0, 5-0, 6-0, 7-0, 8-0. Неожиданная ошибка на шаге</summary><div><p>Такой ошибки мы не предвидели. Выберите «Попробовать этот шаг ещё раз». Не помогло — перезагрузите компьютер и запустите 1_Install. Снова не помогло — пришлите логи, нам они очень нужны.</p></div></details>
+<details id="err-1-1"><summary>Ошибка 1-1. Не та Windows</summary><div><p>Нужна 64-битная Windows 11 (или Windows 10 версии 2004 и новее). Параметры → Центр обновления Windows → установите всё.</p></div></details>
+<details id="err-1-2"><summary>Ошибка 1-2. Нет winget</summary><div><p>Откройте Microsoft Store, найдите «Установщик приложений» (App Installer), нажмите «Получить» или «Обновить». Перезагрузите компьютер и запустите 1_Install.</p></div></details>
+<details id="err-1-3"><summary>Ошибка 1-3. Не найдена видеокарта NVIDIA</summary><div><p>Не установлен драйвер. Откройте nvidia.com/ru-ru/drivers, выберите GeForce → GeForce RTX 50 Series → GeForce RTX 5090 → Windows 11. Скачайте, установите (везде «Далее», «Экспресс»), перезагрузитесь.</p></div></details>
+<details id="err-1-4"><summary>Ошибка 1-4. Старый драйвер видеокарты</summary><div><p>То же самое: скачайте и установите свежий драйвер с nvidia.com/ru-ru/drivers. Нужна версия 570 или новее. Потом перезагрузка.</p></div></details>
+<details id="err-1-5"><summary>Ошибка 1-5. Мало места на диске</summary><div><p>Освободите место, как в <a href="#err-0-4">ошибке 0-4</a>.</p></div></details>
+<details id="err-1-6"><summary>Ошибка 1-6. Не открываются сайты</summary><div><ul><li>Откройте в браузере сайт, который мастер отметил красным. Открывается — повторите шаг.</li><li>Не открывается: включите VPN, а если включён — выключите.</li><li>Приостановите сторонний антивирус и блокировщик рекламы.</li><li>Попробуйте раздать интернет с телефона.</li></ul></div></details>
+<details id="err-1-7"><summary>Ошибка 1-7. Smart App Control (интеллектуальное управление приложениями)</summary><div><p>Это защита Windows 11: она разрешает запускать только программы, которые знает Microsoft. Библиотеки Python, на которых работает набор, она может не знать и молча блокировать. Признак: ошибка со словами «Application Control» или «политика».</p><p><b>Решать вам.</b> Можно продолжить установку: возможно, всё заработает. Если не заработает, её можно выключить: Безопасность Windows → Управление приложениями и браузером → Параметры интеллектуального управления приложениями → Выключено.</p><p>Учтите: компьютер станет чуть менее защищён от неизвестных программ, а включить обратно на некоторых версиях Windows можно только после её переустановки. Если не уверены, посоветуйтесь с тем, кто разбирается в компьютерах.</p></div></details>
+<details id="err-2-1"><summary>Ошибка 2-1. Не установилась программа</summary><div><p>Мастер написал, какая именно и с какого сайта её скачать. Установите её сами, везде соглашаясь, и повторите шаг.</p><ul><li>Python: на сайте нужен <b>Windows installer (64-bit)</b> версии <b>3.12</b>. Более новые не подойдут.</li><li>Если все программы не ставятся, откройте Microsoft Store → «Библиотека» → «Обновить всё».</li></ul></div></details>
+<details id="err-4-1"><summary>Ошибка 4-1. Не скачался Deep-Live-Cam</summary><div><p>Проблема с интернетом или с github.com. Смотрите <a href="#err-1-6">ошибку 1-6</a>.</p></div></details>
+<details id="err-4-2"><summary>Ошибка 4-2. Не найден Python или не создалось окружение</summary><div><p>Запустите 1_Install → «Проверить и починить всё». Не помогло — установите Python 3.12 вручную, как в <a href="#err-2-1">ошибке 2-1</a>.</p></div></details>
+<details id="err-4-3"><summary>Ошибка 4-3. Не установился torch (лицо)</summary><div><p>Это самый большой файл, больше 3 ГБ. Почти всегда виноват интернет. Повторите шаг, смените VPN, проверьте место на диске.</p></div></details>
+<details id="err-4-4"><summary>Ошибка 4-4. Не установился insightface</summary><div><p>Если в папке <code>C:\AIStream\wheels</code> есть файл <code>insightface….whl</code>, повторите шаг. Если нет — нужна программа Microsoft Build Tools: откройте visualstudio.microsoft.com/ru/visual-cpp-build-tools, «Скачать Build Tools», запустите, поставьте галочку «Разработка классических приложений на C++», «Установить» (около 7 ГБ). Перезагрузитесь и повторите.</p></div></details>
+<details id="err-4-5"><summary>Ошибка 4-5. Библиотеки лица не ставятся или не запускаются</summary><div><ul><li>Перезагрузите компьютер и повторите.</li><li>В тексте есть «Application Control» или «политика» — <a href="#err-1-7">ошибка 1-7</a>.</li><li>Приостановите сторонний антивирус и выберите «Проверить и починить всё».</li></ul></div></details>
+<details id="err-4-6"><summary>Ошибка 4-6. Не скачались модели лица</summary><div><p>Не открывается huggingface.co. Попробуйте VPN или другой интернет. Загрузка продолжится с того же места.</p></div></details>
+<details id="err-5-1"><summary>Ошибка 5-1. Не скачался RVC</summary><div><p>Смотрите <a href="#err-1-6">ошибку 1-6</a>.</p></div></details>
+<details id="err-5-2"><summary>Ошибка 5-2. Не создалось окружение для голоса</summary><div><p>Как <a href="#err-4-2">ошибка 4-2</a>.</p></div></details>
+<details id="err-5-3"><summary>Ошибка 5-3. Не установился torch (голос)</summary><div><p>Как <a href="#err-4-3">ошибка 4-3</a>.</p></div></details>
+<details id="err-5-4"><summary>Ошибка 5-4. Библиотеки голоса не ставятся или не запускаются</summary><div><p>Как <a href="#err-4-5">ошибка 4-5</a>.</p></div></details>
+<details id="err-5-5"><summary>Ошибка 5-5. Не скачались модели голоса</summary><div><p>Как <a href="#err-4-6">ошибка 4-6</a>.</p></div></details>
+<details id="err-6-1"><summary>Ошибка 6-1. Ollama не запускается</summary><div><p>Пуск → введите Ollama → откройте. Рядом с часами появится значок ламы. Повторите шаг. Не помогло — перезагрузите компьютер.</p></div></details>
+<details id="err-6-2"><summary>Ошибка 6-2. Не скачалась модель ИИ-чата</summary><div><p>Файл 18–23 ГБ, обрывы бывают. Повторите шаг: продолжит с того же места. Проверьте место на диске.</p></div></details>
+<details id="err-6-3"><summary>Ошибка 6-3. Ollama не видит скачанную модель</summary><div><p>Перезагрузите компьютер и повторите шаг.</p></div></details>
+<details id="err-7-1"><summary>Ошибка 7-1. Не найден микрофон</summary><div><ul><li>Подключите микрофон, лучше сразу в компьютер, а не через удлинитель.</li><li>Параметры → Система → Звук → Ввод: он должен быть в списке.</li><li>Параметры → Конфиденциальность и защита → Микрофон: включите «Доступ к микрофону» и «Разрешить классическим приложениям доступ к микрофону».</li></ul></div></details>
+<details id="err-7-2"><summary>Ошибка 7-2. Не найден виртуальный кабель</summary><div><p>Перезагрузите компьютер и запустите 1_Install. Не помогло — поставьте VB-CABLE ещё раз, как в <a href="#wizard">шаге 3</a>: именно файл с <b>x64</b> и именно «Запуск от имени администратора».</p></div></details>
+<details id="err-7-3"><summary>Ошибка 7-3. Не открылся звук</summary><div><p>Микрофон занят другой программой. Закройте Discord, Zoom, Skype, Telegram, браузер, OBS и повторите. Не помогло — перезагрузите компьютер.</p></div></details>
+<details id="err-8-1"><summary>Ошибка 8-1. Итоговая проверка нашла проблемы</summary><div><p>Прокрутите окно вверх: под каждой красной строкой написано, что делать. Исправьте и выберите «Попробовать этот шаг ещё раз».</p></div></details>
+<details id="err-9-0"><summary>Ошибка 9-0. Неожиданная ошибка при запуске</summary><div><p>Перезагрузите компьютер, запустите «Проверка, всё ли работает». Не помогло — пришлите логи.</p></div></details>
+<details id="err-9-1"><summary>Ошибка 9-1. Программа ещё не установлена</summary><div><p>Запустите 1_Install и дойдите до конца.</p></div></details>
+<details id="err-9-2"><summary>Ошибка 9-2. Программа замены лица закрылась с ошибкой</summary><div><p>Запустите ещё раз. Потом — «Проверка». Если недавно обновляли драйвер видеокарты, перезагрузите компьютер.</p></div></details>
+<details id="err-9-3"><summary>Ошибка 9-3. Программа голоса закрылась с ошибкой</summary><div><p>Закройте всё, что занимает микрофон. Запустите «6. Настройки голоса» → Микрофон.</p></div></details>
+<details id="err-9-4"><summary>Ошибка 9-4. Программа обучения закрылась с ошибкой</summary><div><p>Закройте остальные программы набора, игры и OBS, запустите обучение снова: продолжится с последнего сохранения.</p></div></details>
+<details id="err-9-5"><summary>Ошибка 9-5. Не найдена OBS</summary><div><p>Установите с сайта obsproject.com/ru.</p></div></details>
+<details id="err-9-6"><summary>Ошибка 9-6. ИИ-чат не запускается</summary><div><p>Пуск → Ollama. Если модели нет — 1_Install → «Скачать другую модель ИИ-чата».</p></div></details>
+</div>
+
+<h3 id="logs">Как прислать нам логи</h3>
+<ol class="steps plain">
+<li>Рабочий стол → ИИ-стрим → <b>Собрать логи для помощи</b>. (Или файл <b>3_Collect_Logs</b> в папке набора.)</li>
+<li>Через минуту на рабочем столе появится файл <b>AIStream-logs-….zip</b>.</li>
+<li>Пришлите его нам и напишите три вещи: <b>что вы делали</b>, <b>что увидели</b>, <b>какой код ошибки</b>.</li>
+</ol>
+<p>В архиве — журналы программ и сведения о компьютере. Ваших фото, записей голоса и переписки с чатом там нет. Может встретиться имя вашего пользователя Windows.</p>
+<p>Сами журналы лежат в <code>C:\AIStream\logs</code>: <code>install-…</code> — установка, <code>check-…</code> — проверка, <code>faceswap-…</code> — лицо, <code>voice-…</code> — голос, <code>train-…</code> — обучение.</p>
+
+<h3 id="faq">Удалить, обновить, перенести</h3>
+<details><summary>Как всё удалить</summary><div><ol><li>Если обученный голос ещё пригодится, сохраните папки <code>C:\AIStream\app\RVC\assets\weights</code> и <code>…\assets\indices</code>.</li><li>Удалите папку <code>C:\AIStream</code> и папку «ИИ-стрим» на рабочем столе.</li><li>Параметры → Приложения → Установленные приложения: удалите Ollama, OBS Studio, если не нужны.</li><li>Модели ИИ-чата (самое большое) лежат в папке <code>.ollama</code> внутри вашей папки пользователя. Удалите её.</li><li>VB-CABLE: запустите VBCABLE_Setup_x64 от имени администратора → Remove Driver.</li></ol></div></details>
+<details><summary>Как обновить набор</summary><div><p>Скачайте новый ZIP, распакуйте, запустите 1_Install. Он найдёт установленный набор и обновит его. Голоса, фото и настройки сохранятся.</p></div></details>
+<details><summary>Как перенести обученный голос на другой компьютер</summary><div><p>Скопируйте файл <code>.pth</code> из <code>C:\AIStream\app\RVC\assets\weights</code> и <code>.index</code> из <code>C:\AIStream\app\RVC\assets\indices</code> в те же папки на другом компьютере.</p></div></details>
+<details><summary>Нужен ли интернет для работы</summary><div><p>Для лица, голоса и чата — нет, всё считается на вашем компьютере. Для самой трансляции — да.</p></div></details>
+<details><summary>Можно ли переместить папку C:\AIStream</summary><div><p>Нет, программы внутри помнят свой адрес. Удалите и установите заново на другой диск.</p></div></details>
+<details><summary>Надписи в программах на английском</summary><div><p>Программа голоса берёт язык из Windows. Названия по порядку те же, что на картинках: Start audio conversion — «Начать конвертацию аудио», Input device — «Входное устройство», Output device — «Выходное устройство», Pitch settings — «Настройка высоты звука», Response threshold — «Порог ответа», Sample length — «Длина сэмпла», Output converted voice — «Преобразование выхода».</p></div></details>
+</section>
+
+</main>
+</div>
+<script>
+(function(){
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  // Галочки у шагов
+  document.querySelectorAll('ol.steps:not(.plain)').forEach(function(list,a){
+    Array.prototype.forEach.call(list.children,function(li,b){
+      var key='ais-'+a+'-'+b,box=document.createElement('input');
+      box.type='checkbox';box.title='Сделано';box.setAttribute('aria-label','Отметить шаг как сделанный');
+      box.checked=store.get(key)==='1';li.classList.toggle('done',box.checked);
+      box.addEventListener('change',function(){store.set(key,box.checked?'1':'0');li.classList.toggle('done',box.checked)});
+      li.appendChild(box);
+    });
+  });
+  // Поиск по проблемам
+  var find=document.getElementById('find'),items=document.querySelectorAll('#problems details');
+  find.addEventListener('input',function(){
+    var q=find.value.trim().toLowerCase();
+    items.forEach(function(d){var hit=!q||d.textContent.toLowerCase().indexOf(q)>=0;d.style.display=hit?'':'none'});
+    document.querySelectorAll('#problems h3').forEach(function(h){h.style.display=q?'none':''});
+  });
+  // Ссылка на ошибку раскрывает её
+  function openHash(){var el=location.hash&&document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView()}}
+  addEventListener('hashchange',openHash);openHash();
+  // Подсветка раздела в меню
+  var links=[].slice.call(document.querySelectorAll('#nav a')),targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  function mark(){var best=0;targets.forEach(function(t,i){if(t&&t.getBoundingClientRect().top<140)best=i});links.forEach(function(a,i){a.classList.toggle('on',i===best)})}
+  addEventListener('scroll',mark,{passive:true});mark();
+})();
+</script>
+</body>
+</html>
