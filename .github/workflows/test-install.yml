@@ -24,7 +24,7 @@ jobs:
       - name: Encodings and lint (Windows PowerShell 5.1)
         shell: powershell
         run: |
-          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          foreach ($i in 1..5) { try { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -ErrorAction Stop; break } catch { "PSGallery: $_"; Start-Sleep 20 } }
           powershell -NoProfile -ExecutionPolicy Bypass -File dev\normalize.ps1 -CheckOnly
           if ($LASTEXITCODE) { throw 'wrong file encodings' }
           powershell -NoProfile -ExecutionPolicy Bypass -File dev\lint.ps1
